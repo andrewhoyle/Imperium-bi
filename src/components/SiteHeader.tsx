@@ -30,7 +30,7 @@ export function SiteHeader() {
           <Wordmark />
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex">
+        <nav className="hidden items-center gap-7 lg:flex">
           {nav.map((n) => (
             <Link
               key={n.href}
@@ -51,7 +51,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="rounded-lg p-1 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 md:hidden"
+          className="rounded-lg p-1 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
@@ -60,7 +60,7 @@ export function SiteHeader() {
         </button>
       </div>
 
-      <div className={cn("border-t border-line md:hidden", open ? "block" : "hidden")}>
+      <div className={cn("border-t border-line lg:hidden", open ? "block" : "hidden")}>
         <div className="space-y-1 px-5 py-3">
           {nav.map((n) => (
             <Link
