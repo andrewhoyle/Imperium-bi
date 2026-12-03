@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { pageMetadata } from "@/src/lib/seo";
 import { Container, Section, SectionHeading, ButtonLink } from "@/src/components/ui";
@@ -111,7 +112,13 @@ export default function EcosystemPage() {
                     {g.items.map((i) => (
                       <li key={i.name}>
                         <span className="font-semibold text-white">
-                          {i.name}
+                          {i.href ? (
+                            <Link href={i.href} className="underline decoration-brand/60 underline-offset-4 hover:text-brand">
+                              {i.name}
+                            </Link>
+                          ) : (
+                            i.name
+                          )}
                           {i.soon && <span className="ml-1 text-brand">*</span>}
                         </span>
                         <span className="block text-sm leading-relaxed text-muted">{i.blurb}</span>

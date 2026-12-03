@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/ai",
     "/fractional",
     "/ecosystem",
+    "/leakage",
     "/about",
     "/contact",
     "/privacy",

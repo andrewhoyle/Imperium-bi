@@ -699,7 +699,7 @@ export const bookingTopics = [
   "Something else",
 ];
 
-export type EcosystemItem = { name: string; blurb: string; soon?: boolean };
+export type EcosystemItem = { name: string; blurb: string; soon?: boolean; href?: string };
 export type EcosystemGroup = { key: string; title: string; accent: string; items: EcosystemItem[] };
 
 /** Imperium ecosystem: services and platforms, grouped by client need. */
@@ -734,6 +734,7 @@ export const ecosystem: EcosystemGroup[] = [
       { name: "Full-lifecycle accountancy", blurb: "Close, budgets, forecasts, cash flow" },
       { name: "Fractional CFO", blurb: "Part-time finance leadership" },
       { name: "Finance health check", blurb: "Scored report from your exports" },
+      { name: "Leakage estimator", blurb: "Size lost profit, slow cash and wasted time", href: "/leakage" },
       { name: "Fraud and error detection", blurb: "Continuous ledger monitoring", soon: true },
     ],
   },
