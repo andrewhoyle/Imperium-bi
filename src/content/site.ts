@@ -26,6 +26,7 @@ export const nav: { label: string; href: string }[] = [
   { label: "Finance", href: "/finance" },
   { label: "Data & BI", href: "/data-bi" },
   { label: "AI", href: "/ai" },
+  { label: "Ecosystem", href: "/ecosystem" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
@@ -696,4 +697,93 @@ export const bookingTopics = [
   "BI Dashboards & Reporting",
   "Month-End Close Automation",
   "Something else",
+];
+
+export type EcosystemItem = { name: string; blurb: string; soon?: boolean; href?: string };
+export type EcosystemGroup = { key: string; title: string; accent: string; items: EcosystemItem[] };
+
+/** Imperium ecosystem: services and platforms, grouped by client need. */
+export const ecosystem: EcosystemGroup[] = [
+  {
+    key: "plan",
+    title: "Plan",
+    accent: "#00A3FF",
+    items: [
+      { name: "AI Strategise", blurb: "AI roadmap, rollout and automation" },
+      { name: "Scenario Predictor", blurb: "Live digital twin of your business", soon: true },
+      { name: "M&A and Succession", blurb: "Exit readiness and due diligence", soon: true },
+      { name: "Exit value tracker", blurb: "Monthly valuation and readiness score", soon: true },
+    ],
+  },
+  {
+    key: "fund",
+    title: "Fund and grow",
+    accent: "#00C48C",
+    items: [
+      { name: "Grantavi", blurb: "Grant identification and applications" },
+      { name: "R&D tax credits", blurb: "Claim preparation and submission" },
+      { name: "Investor readiness", blurb: "Model, data room and board pack" },
+      { name: "MaxedLLM", blurb: "Bespoke AI-driven marketing" },
+    ],
+  },
+  {
+    key: "run",
+    title: "Run finance",
+    accent: "#18D9C0",
+    items: [
+      { name: "Full-lifecycle accountancy", blurb: "Close, budgets, forecasts, cash flow" },
+      { name: "Fractional CFO", blurb: "Part-time finance leadership" },
+      { name: "Finance health check", blurb: "Scored report from your exports" },
+      { name: "Leakage estimator", blurb: "Size lost profit, slow cash and wasted time", href: "/leakage" },
+      { name: "Fraud and error detection", blurb: "Continuous ledger monitoring", soon: true },
+    ],
+  },
+  {
+    key: "report",
+    title: "Report",
+    accent: "#18D9C0",
+    items: [
+      { name: "BoardJudgement", blurb: "AI platform for board reporting" },
+      { name: "AI non-executive director", blurb: "Board pack review and challenge", soon: true },
+      { name: "GoPortal", blurb: "External and stakeholder reporting" },
+      { name: "BI and data", blurb: "Power BI, data models, automation" },
+    ],
+  },
+  {
+    key: "enable",
+    title: "Enable",
+    accent: "#00A3FF",
+    items: [
+      { name: "AI training", blurb: "Staff upskilling for AI adoption" },
+      { name: "Automation rollout", blurb: "AI agents embedded in your processes" },
+    ],
+  },
+  {
+    key: "build",
+    title: "Build",
+    accent: "#00C48C",
+    items: [
+      { name: "Bespoke app builds", blurb: "Finance-grade apps with full ledgers" },
+      { name: "Industry apps", blurb: "WalkQuote, JobFlowMe, ProdXchange" },
+      { name: "Systems and ERP", blurb: "Xero, Sage, SAP, Oracle migrations" },
+    ],
+  },
+  {
+    key: "govern",
+    title: "Govern",
+    accent: "#00A3FF",
+    items: [
+      { name: "AgentShield", blurb: "Runtime governance and containment for AI agents" },
+      { name: "AgentGoverning", blurb: "AI agent benchmarking and assurance" },
+    ],
+  },
+  {
+    key: "protect",
+    title: "Protect",
+    accent: "#18D9C0",
+    items: [
+      { name: "Caseliq", blurb: "Non-disclosure agreement management" },
+      { name: "WebAudit", blurb: "Audits of client websites and applications" },
+    ],
+  },
 ];
