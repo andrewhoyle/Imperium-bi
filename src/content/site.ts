@@ -691,6 +691,7 @@ export const banking = [
 
 export const bookingTopics = [
   "Free discovery call",
+  "Leakage review",
   "Fractional finance leadership",
   "Interim / contract cover",
   "Data Health Check",

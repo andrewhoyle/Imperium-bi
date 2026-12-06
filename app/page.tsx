@@ -37,6 +37,9 @@ export default function HomePage() {
             <ButtonLink href="/fractional" variant="outline" className="border-white/20 text-white hover:bg-white/10">
               Fractional
             </ButtonLink>
+            <ButtonLink href="/leakage" variant="outline" className="border-white/20 text-white hover:bg-white/10">
+              Estimate your leakage
+            </ButtonLink>
           </div>
           <div className="mt-9 inline-flex items-center gap-2 rounded border border-brand/30 px-3 py-2 font-display text-[0.6rem] uppercase tracking-[0.15em] text-brand">
             <span className="h-1.5 w-1.5 rounded-full bg-brand" /> {site.hero.availability}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { resendSend, redis, notifyChat, esc } from "@/src/lib/server";
+import { estimateLines, readEmailedEstimate } from "@/src/lib/leakage-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,7 +35,12 @@ export async function POST(req: Request) {
       );
     }
     const isBooking = type === "booking";
-    if (!isBooking && !message) {
+    const isLeakage = type === "leakage";
+    const estimate = isLeakage ? readEmailedEstimate(body.estimate) : null;
+    if (isLeakage && !estimate) {
+      return NextResponse.json({ ok: false, error: "That estimate could not be read. Please try again." }, { status: 400 });
+    }
+    if (!isBooking && !isLeakage && !message) {
       return NextResponse.json({ ok: false, error: "Please include a short message." }, { status: 400 });
     }
 
@@ -60,6 +66,59 @@ export async function POST(req: Request) {
 
     const TO = process.env.CONTACT_TO || "andrew.hoyle@imperium-bi.co.uk";
     const FROM = process.env.CONTACT_FROM || "Imperium Website <onboarding@resend.dev>";
+
+    if (estimate) {
+      // The visitor's own copy goes from a verified sender only; Resend's test sender can't reach them.
+      const SENDER = process.env.AUTOREPLY_FROM || process.env.CONTACT_FROM;
+      if (!SENDER || /onboarding@resend\.dev/.test(SENDER)) {
+        return NextResponse.json(
+          { ok: false, error: "Emailing estimates isn't switched on yet. Please book a review instead." },
+          { status: 503 },
+        );
+      }
+      const lines = estimateLines(estimate);
+      const text = [
+        `Hi ${name},`,
+        "",
+        "Here is the leakage estimate you made on imperium-bi.co.uk/leakage. It is an estimate, so check it before relying on it.",
+        "",
+        ...lines,
+        "",
+        "To check it against your records, book a leakage review: https://imperium-bi.co.uk/contact?topic=Leakage%20review",
+        "",
+        "Best regards,",
+        "Andrew Hoyle",
+        "Imperium Business Intelligence Ltd",
+      ].join("\n");
+      const html =
+        `<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;line-height:1.6"><p>Hi ${esc(name)},</p>` +
+        "<p>Here is the leakage estimate you made on imperium-bi.co.uk/leakage. It is an estimate, so check it before relying on it.</p>" +
+        `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` +
+        '<p>To check it against your records, <a href="https://imperium-bi.co.uk/contact?topic=Leakage%20review">book a leakage review</a>.</p>' +
+        "<p>Best regards,<br><strong>Andrew Hoyle</strong><br>Imperium Business Intelligence Ltd</p></div>";
+      const sent = await resendSend({ from: SENDER, to: email, replyTo: TO, subject: "Your leakage estimate", html, text });
+      if (!(sent instanceof Response) || !sent.ok) {
+        console.error("Resend (leakage) error", sent instanceof Response ? await sent.text().catch(() => "") : "no-key");
+        return NextResponse.json({ ok: false, error: "Could not send it. Please try again shortly." }, { status: 502 });
+      }
+      const stamp = new Date().toISOString();
+      await Promise.allSettled([
+        resendSend({
+          from: FROM,
+          to: TO,
+          replyTo: email,
+          subject: `Leakage estimate: ${name}`,
+          text: [`${name} (${email}) emailed themselves an estimate.`, "", ...lines].join("\n"),
+          html: `<p>${esc(name)} (${esc(email)}) emailed themselves an estimate.</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`,
+        }),
+        notifyChat(`📉 Leakage estimate emailed to ${name} (${email})\n${lines[1]}`),
+        (async () => {
+          const len = await redis(["RPUSH", "leads", JSON.stringify({ t: stamp, type: "leakage", name, email, estimate: lines })]);
+          if (typeof len === "number" && len > 1000) await redis(["LTRIM", "leads", -1000, -1]);
+        })(),
+      ]);
+      return NextResponse.json({ ok: true });
+    }
 
     const rows: [string, string][] = (
       [

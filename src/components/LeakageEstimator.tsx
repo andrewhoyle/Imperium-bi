@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { cn } from "@/src/lib/cn";
+import { track } from "@/src/lib/analytics";
 import {
   activeLeaks, base, benefit, defaultShares, exampleInputs, formatInput, formatK, inputDefs, leaks,
-  parseFigure, size, steps, totals,
-  type Case, type InputDef, type InputId, type Inputs, type Kind, type LeakDef, type LeakId, type ShareId, type Shares,
+  parseFigure, shareOrderProblem, size, steps, totals,
+  type Case, type InputDef, type InputId, type Inputs, type Kind, type LeakDef, type LeakId, type ShareCases, type ShareId, type Shares,
 } from "@/src/lib/leakage";
+import { decodeEstimate, encodeEstimate } from "@/src/lib/leakage-share";
 
 const CASES = ["Cautious", "Likely", "Best"] as const;
 const GROUPS = { P: "Profit", C: "Cash", T: "Time" } as const;
@@ -17,16 +20,19 @@ const ring = "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 const btn = cn("min-h-9 rounded-lg border border-slate-600 px-3 text-xs font-semibold text-white hover:border-brand", ring);
 
 /** A text box that keeps the last valid figure and says when what's typed isn't one. */
-function Figure({ id, label, kind, value, onChange }: { id: string; label: string; kind: Kind; value: number | null | undefined; onChange: (v: number | null) => void }) {
+function Figure({ id, label, kind, value, onChange }: { id: string; label: string; kind: Kind; value: number | null | undefined; onChange: (v: number | null) => string | null | void }) {
   const [draft, setDraft] = useState<string | null>(null);
-  const bad = draft !== null && parseFigure(draft, kind) === undefined;
+  const [problem, setProblem] = useState<string | null>(null);
+  const parsed = draft === null ? null : parseFigure(draft, kind);
+  const message = draft !== null && parsed === undefined ? "Check this figure" : problem;
+  const bad = message !== null;
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={id} className="text-xs leading-tight text-muted">{label}</label>
         <input
           id={id}
-          inputMode="text"
+          inputMode={kind === "money" ? "text" : "decimal"}
           autoComplete="off"
           value={draft ?? formatInput(value, kind)}
           aria-invalid={bad}
@@ -35,13 +41,16 @@ function Figure({ id, label, kind, value, onChange }: { id: string; label: strin
           onChange={(e) => {
             setDraft(e.target.value);
             const v = parseFigure(e.target.value, kind);
-            if (v !== undefined) onChange(v);
+            setProblem(v === undefined ? null : (onChange(v) ?? null));
           }}
-          onBlur={() => setDraft(null)}
+          onBlur={() => {
+            setDraft(null);
+            setProblem(null);
+          }}
           className={cn("h-8 w-24 shrink-0 rounded-md border bg-bg px-2 text-right text-base tabular-nums text-white sm:text-sm", ring, bad ? "border-amber-400" : "border-slate-600")}
         />
       </div>
-      {bad && <p id={`${id}-e`} role="alert" className="text-right text-xs text-amber-300">Check this figure</p>}
+      {bad && <p id={`${id}-e`} className="text-right text-xs text-amber-300">{message}</p>}
     </div>
   );
 }
@@ -106,6 +115,19 @@ export function LeakageEstimator() {
   const [version, setVersion] = useState(0); // remounts the boxes when figures are replaced
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const tracked = useRef(false);
+  // A link to an estimate (#est=...) opens it; the fragment never reaches a server.
+  useEffect(() => {
+    const e = decodeEstimate(window.location.hash);
+    if (!e) return;
+    setInputs(e.inputs);
+    setShares(e.shares);
+    setConstruction(e.construction);
+    setTab(e.construction ? "construction" : "general");
+    setCase(e.sel);
+    setVersion((n) => n + 1);
+    track("leakage_link_opened");
+  }, []);
   // After drilling in or out, take keyboard and screen to the heading of what opened.
   useEffect(() => {
     if (!moved.current) return;
@@ -120,8 +142,15 @@ export function LeakageEstimator() {
   const started = Object.values(inputs).some((v) => v != null);
   const leak = open ? leaks.find((l) => l.id === open)! : null;
 
-  const set = (id: InputId, v: number | null) => setInputs((d) => ({ ...d, [id]: v }));
+  const set = (id: InputId, v: number | null) => {
+    if (!tracked.current && v != null) {
+      tracked.current = true;
+      track("leakage_started");
+    }
+    setInputs((d) => ({ ...d, [id]: v }));
+  };
   const replace = (d: Inputs, ex: boolean) => {
+    if (ex) track("leakage_example_loaded");
     setInputs(d);
     setShares(defaultShares);
     setExample(ex);
@@ -129,16 +158,18 @@ export function LeakageEstimator() {
     setVersion((n) => n + 1);
   };
   const toggle = () => {
+    track("leakage_construction", { on: !construction });
     setConstruction(!construction);
     setTab(construction ? "general" : "construction");
     setOpen((o) => (o && leaks.find((l) => l.id === o)!.construction ? null : o));
   };
   const go = (id: LeakId | null) => {
+    if (id) track("leakage_leak_opened", { leak: id });
     moved.current = true;
     setOpen(id);
   };
   const range = (k: "benefit" | "P" | "C" | "T", f: (v: number) => string) =>
-    all[0][k] === null ? "" : `${f(all[0][k]!).replace(" days", "")} to ${f(all[2][k]!)}`;
+    all[0][k] === null || all[2][k] === null ? "" : `${f(all[0][k]!).replace(" days", "")} to ${f(all[2][k]!)}`;
   const whole = (v: number) => `${Math.round(v).toLocaleString("en-GB")} days`;
 
   const tiles = [
@@ -169,12 +200,12 @@ export function LeakageEstimator() {
           Leakage <span className="text-gradient">estimator</span>
         </h1>
         <p className="mt-1 text-sm text-slate-300">
-          Where profit, cash and time may be leaking. <strong className="text-white">All amounts in GBP, k = thousands.</strong> Your figures stay in your browser and are not sent or saved.
+          Where profit, cash and time may be leaking. <strong className="text-white">All amounts in GBP, k = thousands.</strong> Your figures stay in your browser unless you choose to email yourself the estimate.
         </p>
 
         <div className="mt-3 grid gap-4 lg:grid-cols-[19.5rem_minmax(0,1fr)]">
           <div className="rounded-2xl border border-slate-700 bg-bg-soft p-4">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2" data-no-print>
               <button type="button" className={btn} onClick={() => replace(exampleInputs, true)}>Show an example</button>
               <button type="button" className={btn} onClick={() => replace({}, false)}>Clear</button>
               <button type="button" className={cn(btn, construction && "border-brand bg-brand text-dark")} aria-pressed={construction} onClick={toggle}>Construction</button>
@@ -195,7 +226,7 @@ export function LeakageEstimator() {
           </div>
 
           <div className="min-w-0">
-            <dl className="grid grid-cols-2 gap-2 xl:grid-cols-4" data-tiles>
+            <dl className="grid grid-cols-2 gap-2 xl:grid-cols-4" data-tiles aria-live="polite">
               {tiles.map((x) => (
                 <div key={x.k} className={cn("rounded-xl border p-3", "main" in x ? "border-brand bg-[#0d4f49]" : "border-slate-700 bg-bg-soft")}>
                   <dt className="text-xs text-slate-200">{x.name}</dt>
@@ -204,6 +235,8 @@ export function LeakageEstimator() {
                 </div>
               ))}
             </dl>
+
+            {t.benefit !== null && <NextSteps all={all} inputs={inputs} shares={shares} construction={construction} sel={sel} />}
 
             <div className="mt-3 rounded-2xl border border-slate-700 bg-bg-soft px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -215,15 +248,28 @@ export function LeakageEstimator() {
                     <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> All leaks
                   </button>
                 )}
-                {CASES.map((c, i) => (
-                  <button key={c} type="button" aria-pressed={sel === i} className={cn(btn, sel === i && "border-brand bg-brand text-dark")} onClick={() => setCase(i as Case)}>
-                    {c}
-                  </button>
-                ))}
+                <div role="group" aria-label="Case" className="flex gap-2">
+                  {CASES.map((c, i) => (
+                    <button
+                      key={c}
+                      type="button"
+                      aria-pressed={sel === i}
+                      className={cn(btn, sel === i && "border-brand bg-brand text-dark")}
+                      onClick={() => {
+                        setCase(i as Case);
+                        track("leakage_case", { case: c.toLowerCase() });
+                      }}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {leak && !lowest ? (
-                <p className="mt-3 text-sm text-muted">Not available yet. Add: {missingInputs.join(", ")}.</p>
+                <p className="mt-3 text-sm text-muted">
+                  Not available yet. Add: {[...missingInputs, ...leak.shares.filter((x) => shares[x.id][sel] == null).map((x) => `${x.label}, %`)].join(", ")}.
+                </p>
               ) : (
                 <Waterfall rows={rows} onOpen={go} />
               )}
@@ -241,12 +287,12 @@ export function LeakageEstimator() {
                           kind="pct"
                           value={shares[s.id][sel]}
                           onChange={(v) => {
-                            if (v === null) return;
-                            setShares((old) => {
-                              const next = [...old[s.id as ShareId]] as [number, number, number];
-                              next[sel] = v;
-                              return { ...old, [s.id]: next };
-                            });
+                            const next = [...shares[s.id as ShareId]] as ShareCases;
+                            next[sel] = v;
+                            const problem = shareOrderProblem(next);
+                            if (problem) return problem;
+                            setShares((old) => ({ ...old, [s.id]: next }));
+                            return null;
                           }}
                         />
                       ))}
@@ -255,7 +301,9 @@ export function LeakageEstimator() {
                   <div className="text-sm text-muted">
                     <p>
                       <strong className="text-white">{GROUPS[leak.group]}: </strong>
-                      {base(leak.id, inputs) === null ? "not available" : `${amount(leak, size(leak.id, inputs, shares, sel)!)} of ${amount(leak, base(leak.id, inputs)!)}`}
+                      {base(leak.id, inputs) === null || size(leak.id, inputs, shares, sel) === null
+                        ? "not available"
+                        : `${amount(leak, size(leak.id, inputs, shares, sel)!)} of ${amount(leak, base(leak.id, inputs)!)}`}
                       {leak.group === "C" ? ". The cash is released once; its funding cost counts each year." : leak.group === "T" ? " a year." : "."}
                     </p>
                     <p className="mt-2"><strong className="text-white">Do: </strong>{leak.action}</p>
@@ -272,5 +320,107 @@ export function LeakageEstimator() {
         </div>
       </div>
     </section>
+  );
+}
+
+type Totals = ReturnType<typeof totals>;
+
+/**
+ * What to do with the estimate: check it on a call, keep it as a link or a PDF, or have it emailed. Only
+ * the email sends anything, and only the headline figures and the names of the biggest leaks.
+ */
+function NextSteps({ all, inputs, shares, construction, sel }: { all: Totals[]; inputs: Inputs; shares: Shares; construction: boolean; sel: Case }) {
+  const [copied, setCopied] = useState(false);
+  const [mail, setMail] = useState<"closed" | "open" | "sending" | "sent" | "error">("closed");
+  const [error, setError] = useState("");
+  const opened = useRef(Date.now());
+  const likely = all[1].benefit;
+  const top = activeLeaks(construction)
+    .map((l) => ({ id: l.id, v: benefit(l.id, inputs, shares, 1) }))
+    .filter((x): x is { id: LeakId; v: number } => x.v !== null && x.v > 0)
+    .sort((a, b) => b.v - a.v)
+    .slice(0, 3)
+    .map((x) => x.id);
+
+  const link = () => {
+    const url = `${window.location.origin}${window.location.pathname}#${encodeEstimate({ inputs, shares, construction, sel })}`;
+    window.history.replaceState(null, "", url);
+    void navigator.clipboard?.writeText(url).then(() => setCopied(true), () => setCopied(false));
+    track("leakage_link_copied");
+  };
+
+  async function send(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (!form.checkValidity()) return form.reportValidity();
+    const data = new FormData(form);
+    setMail("sending");
+    const pick = (k: "benefit" | "P" | "C" | "T") => all.map((x) => x[k]);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "leakage",
+          name: data.get("name"),
+          email: data.get("email"),
+          website: data.get("website"),
+          elapsed: Date.now() - opened.current,
+          estimate: { benefit: pick("benefit"), P: pick("P"), C: pick("C"), T: pick("T"), top, construction },
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.error || "Could not send it. Please try again.");
+      setMail("sent");
+      track("leakage_emailed");
+    } catch (err) {
+      setError((err as Error).message);
+      setMail("error");
+    }
+  }
+
+  const field = cn("h-9 w-full rounded-md border border-slate-600 bg-bg px-2 text-base text-white sm:text-sm", ring);
+  return (
+    <div className="mt-3 rounded-2xl border border-brand/60 bg-bg-soft px-4 py-3" data-no-print>
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="mr-auto text-sm text-slate-200">
+          {likely === null ? "Check these figures against your records." : <>A likely <strong className="text-white">{formatK(likely)}</strong> a year. Check it against your records with us.</>}
+        </p>
+        <Link
+          href="/contact?topic=Leakage%20review"
+          onClick={() => track("leakage_cta", { to: "review" })}
+          className={cn("inline-flex min-h-9 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-semibold text-dark hover:opacity-90", ring)}
+        >
+          Book a leakage review <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" className={btn} onClick={() => setMail(mail === "closed" ? "open" : "closed")} aria-expanded={mail !== "closed"}>
+          Email me this estimate
+        </button>
+        <button type="button" className={btn} onClick={link}>{copied ? "Link copied" : "Copy a link to it"}</button>
+        <button type="button" className={btn} onClick={() => { track("leakage_printed"); window.print(); }}>Print or save as PDF</button>
+      </div>
+      {mail === "sent" ? (
+        <p className="mt-2 text-sm text-slate-200" role="status">Sent. Check your inbox; we may reply once about it.</p>
+      ) : mail !== "closed" ? (
+        <form onSubmit={send} noValidate className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+          <div>
+            <label htmlFor="lk-name" className="text-xs text-muted">Your name</label>
+            <input id="lk-name" name="name" required autoComplete="name" className={field} />
+          </div>
+          <div>
+            <label htmlFor="lk-email" className="text-xs text-muted">Email address</label>
+            <input id="lk-email" name="email" type="email" required autoComplete="email" className={field} />
+          </div>
+          <button type="submit" disabled={mail === "sending"} className={cn(btn, "h-9 border-brand")}>{mail === "sending" ? "Sending" : "Send"}</button>
+          <p className="text-xs text-slate-300 sm:col-span-3">
+            We send the headline figures and the names of your biggest leaks, never the figures you typed. We keep your name, email and those figures to reply, as our privacy notice says.
+          </p>
+          {mail === "error" && <p className="text-xs text-amber-300 sm:col-span-3" role="alert">{error}</p>}
+        </form>
+      ) : null}
+    </div>
   );
 }

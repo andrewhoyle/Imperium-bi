@@ -130,3 +130,10 @@ a:focus-visible {
     animation: none;
   }
 }
+
+/* Printing the leakage estimator: its figures only, dark text on white, bars kept. */
+@media print {
+  header, footer, nav, [data-no-print], .ph-no-capture ~ * { display: none !important; }
+  body, .ph-no-capture, .ph-no-capture * { background: transparent !important; color: #000 !important; border-color: #999 !important; box-shadow: none !important; }
+  .ph-no-capture [aria-hidden="true"] span { print-color-adjust: exact; -webkit-print-color-adjust: exact; background: #12988a !important; }
+}
