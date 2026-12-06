@@ -2,9 +2,9 @@
  * An estimate in the address bar's fragment (#est=...), so a link carries it to another browser or a
  * product without the figures ever reaching a server: browsers don't send the fragment.
  */
-import { defaultShares, inputDefs, type Case, type InputId, type Inputs, type ShareCases, type ShareId, type Shares } from "./leakage";
+import { defaultShares, inputDefs, PACKS, type Case, type InputId, type Inputs, type Pack, type ShareCases, type ShareId, type Shares } from "./leakage";
 
-export type Estimate = { inputs: Inputs; shares: Shares; construction: boolean; sel: Case };
+export type Estimate = { inputs: Inputs; shares: Shares; packs: Pack[]; sel: Case };
 
 const INPUT_IDS = new Set<string>(inputDefs.map((d) => d.id));
 const SHARE_IDS = new Set<string>(Object.keys(defaultShares));
@@ -24,7 +24,7 @@ export function encodeEstimate(e: Estimate): string {
       ([k, v]) => JSON.stringify(v) !== JSON.stringify(defaultShares[k]),
     ),
   );
-  return `est=${toB64(JSON.stringify({ v: 1, i, s, c: e.construction ? 1 : 0, k: e.sel }))}`;
+  return `est=${toB64(JSON.stringify({ v: 1, i, s, p: e.packs.filter((x) => x !== "core"), k: e.sel }))}`;
 }
 
 /** The estimate in a fragment, or null when there is none or it isn't one this page wrote. */
@@ -41,7 +41,10 @@ export function decodeEstimate(hash: string): Estimate | null {
       if (SHARE_IDS.has(k) && Array.isArray(v) && v.length === 3 && v.every(okShare))
         shares[k as ShareId] = v as ShareCases;
     const sel: Case = o.k === 0 || o.k === 2 ? o.k : 1;
-    return { inputs, shares, construction: o.c === 1, sel };
+    // Links from before packs carried c: 1 for construction.
+    const named = Array.isArray(o.p) ? o.p : o.c === 1 ? ["construction"] : [];
+    const packs: Pack[] = ["core", ...PACKS.map((x) => x.id).filter((x) => named.includes(x))];
+    return { inputs, shares, packs, sel };
   } catch {
     return null;
   }

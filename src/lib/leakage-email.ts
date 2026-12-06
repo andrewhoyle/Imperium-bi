@@ -2,7 +2,7 @@
  * The emailed estimate. Built on the server from numbers and leak ids only, so nothing a visitor types
  * except their name reaches the message.
  */
-import { formatK, leaks, type LeakId } from "./leakage";
+import { formatK, leaks, PACKS, type LeakId, type Pack } from "./leakage";
 
 export type EmailedEstimate = {
   benefit: (number | null)[];
@@ -10,7 +10,7 @@ export type EmailedEstimate = {
   C: (number | null)[];
   T: (number | null)[];
   top: LeakId[];
-  construction: boolean;
+  packs: Pack[];
 };
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= 1e12;
@@ -25,7 +25,8 @@ export function readEmailedEstimate(v: unknown): EmailedEstimate | null {
   if (!benefit || !P || !C || !T || benefit[1] === null) return null;
   const ids = new Set(leaks.map((l) => l.id as string));
   const top = Array.isArray(o.top) ? (o.top.filter((x) => typeof x === "string" && ids.has(x)).slice(0, 3) as LeakId[]) : [];
-  return { benefit, P, C, T, top, construction: o.construction === true };
+  const packs: Pack[] = ["core", ...PACKS.map((x) => x.id).filter((x) => Array.isArray(o.packs) && o.packs.includes(x))];
+  return { benefit, P, C, T, top, packs };
 }
 
 const range = (v: (number | null)[], f: (n: number) => string) =>
@@ -42,6 +43,6 @@ export function estimateLines(e: EmailedEstimate): string[] {
     `Cash to release, once: ${range(e.C, formatK)}`,
     `Time freed a year: ${range(e.T, days)}`,
     names.length ? `Biggest leaks: ${names.join(", ")}` : "",
-    e.construction ? "Construction leaks included." : "",
+    e.packs.length > 1 ? `Included: ${PACKS.filter((x) => e.packs.includes(x.id)).map((x) => x.label).join(", ")}.` : "",
   ].filter(Boolean);
 }
