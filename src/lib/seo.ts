@@ -4,7 +4,7 @@ import { site } from "@/src/content/site";
 /**
  * Per-page metadata: its own canonical URL, and Open Graph / Twitter cards that
  * describe this page rather than the homepage. Next merges `openGraph` shallowly,
- * so every field — including the share image — is set here.
+ * so every field, the share image included, is set here.
  * Keep descriptions between 120 and 160 characters so search results don't cut them.
  */
 export function pageMetadata({
@@ -16,7 +16,7 @@ export function pageMetadata({
   description: string;
   path: string;
 }): Metadata {
-  const fullTitle = `${title} — ${site.name}`;
+  const fullTitle = `${title} | ${site.name}`;
   return {
     title,
     description,

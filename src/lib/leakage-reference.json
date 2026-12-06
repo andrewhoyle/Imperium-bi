@@ -1,0 +1,319 @@
+{
+  "$comment": "The one leakage reference shared by BoardJudgement, AIStrategise and the Imperium site. Master copy: C:/Apps/5_Models/Leakage/leakage-reference.json. Each product keeps an identical copy, tests its engine against it, and compares its copy with the master when the master is on the machine. Change the master first, then copy it to all three (5_Models/Leakage/check-reference.mjs reports drift).",
+  "version": 1,
+  "money": "Whole units of the base currency. BoardJudgement works in minor units: multiply by 100 for GBP.",
+  "constants": {
+    "workingWeeksPerYear": 46,
+    "hoursPerDay": 7.5,
+    "daysPerYear": 365,
+    "monthsPerYear": 12
+  },
+  "dup": {
+    "rule": "One leak, id 'dup'. Detected from the ledger where one is connected: named detectedName, never estimated, left out of the annual benefit. Otherwise estimated from bought-in spend x share: named estimatedName and counted in the benefit.",
+    "detectedName": "Duplicate payments",
+    "estimatedName": "Overpayments (estimate)"
+  },
+  "leaks": [
+    {
+      "id": "late",
+      "group": "P",
+      "name": "Variations recorded late",
+      "needs": [
+        "vars"
+      ],
+      "shares": [
+        "late",
+        "lost"
+      ],
+      "construction": true
+    },
+    {
+      "id": "con",
+      "group": "P",
+      "name": "Contra charges missed",
+      "needs": [
+        "contra"
+      ],
+      "shares": [
+        "con"
+      ],
+      "construction": true
+    },
+    {
+      "id": "dup",
+      "group": "P",
+      "name": "Overpayments (estimate)",
+      "needs": [
+        "spend"
+      ],
+      "shares": [
+        "dup"
+      ],
+      "construction": false
+    },
+    {
+      "id": "rel",
+      "group": "C",
+      "name": "Overdue retention",
+      "needs": [
+        "ret",
+        "od"
+      ],
+      "shares": [
+        "rel"
+      ],
+      "construction": true
+    },
+    {
+      "id": "gap",
+      "group": "C",
+      "name": "Slow billing",
+      "needs": [
+        "turn",
+        "bill",
+        "tgt"
+      ],
+      "shares": [
+        "gap"
+      ],
+      "construction": false
+    },
+    {
+      "id": "cert",
+      "group": "C",
+      "name": "Aged uncertified work",
+      "needs": [
+        "unc"
+      ],
+      "shares": [
+        "cert"
+      ],
+      "construction": true
+    },
+    {
+      "id": "mon",
+      "group": "T",
+      "name": "Month end",
+      "needs": [
+        "me"
+      ],
+      "shares": [
+        "mon"
+      ],
+      "construction": false
+    },
+    {
+      "id": "cv",
+      "group": "T",
+      "name": "CVR rework",
+      "needs": [
+        "jobs",
+        "cvr"
+      ],
+      "shares": [
+        "cv"
+      ],
+      "construction": true
+    },
+    {
+      "id": "sq",
+      "group": "T",
+      "name": "Supplier queries",
+      "needs": [
+        "q"
+      ],
+      "shares": [
+        "sq"
+      ],
+      "construction": false
+    },
+    {
+      "id": "cx",
+      "group": "T",
+      "name": "CIS and payroll fixes",
+      "needs": [
+        "cis"
+      ],
+      "shares": [
+        "cx"
+      ],
+      "construction": true
+    }
+  ],
+  "example": {
+    "inputs": {
+      "turn": 60000000,
+      "spend": 38000000,
+      "bill": 10,
+      "tgt": 5,
+      "me": 30,
+      "q": 16,
+      "fund": 8,
+      "day": 250,
+      "cash": 25,
+      "vars": 3600000,
+      "contra": 400000,
+      "ret": 1900000,
+      "od": 25,
+      "unc": 900000,
+      "jobs": 14,
+      "cvr": 1,
+      "cis": 10
+    },
+    "shares": {
+      "late": [
+        15,
+        25,
+        35
+      ],
+      "lost": [
+        5,
+        10,
+        15
+      ],
+      "con": [
+        5,
+        10,
+        20
+      ],
+      "dup": [
+        0.02,
+        0.05,
+        0.1
+      ],
+      "rel": [
+        20,
+        40,
+        60
+      ],
+      "gap": [
+        25,
+        50,
+        75
+      ],
+      "cert": [
+        15,
+        30,
+        45
+      ],
+      "mon": [
+        10,
+        20,
+        30
+      ],
+      "cv": [
+        20,
+        40,
+        60
+      ],
+      "sq": [
+        25,
+        50,
+        75
+      ],
+      "cx": [
+        20,
+        40,
+        60
+      ]
+    }
+  },
+  "expected": {
+    "likelySizes": {
+      "late": 90000,
+      "con": 40000,
+      "dup": 19000,
+      "rel": 190000,
+      "gap": 410958.90410958906,
+      "cert": 270000,
+      "mon": 72,
+      "cv": 67.2,
+      "sq": 49.06666666666667,
+      "cx": 6.4
+    },
+    "construction": {
+      "estimatedDup": [
+        {
+          "P": 54600,
+          "C": 435479.4520547945,
+          "T": 97.33333333333333,
+          "benefit": 95521.68949771688
+        },
+        {
+          "P": 149000,
+          "C": 870958.904109589,
+          "T": 194.66666666666666,
+          "benefit": 230843.37899543377
+        },
+        {
+          "P": 307000,
+          "C": 1306438.3561643837,
+          "T": 292.00000000000006,
+          "benefit": 429765.0684931507
+        }
+      ],
+      "noDup": [
+        {
+          "P": 47000,
+          "C": 435479.4520547945,
+          "T": 97.33333333333333,
+          "benefit": 87921.68949771688
+        },
+        {
+          "P": 130000,
+          "C": 870958.904109589,
+          "T": 194.66666666666666,
+          "benefit": 211843.37899543377
+        },
+        {
+          "P": 269000,
+          "C": 1306438.3561643837,
+          "T": 292.00000000000006,
+          "benefit": 391765.0684931507
+        }
+      ]
+    },
+    "general": {
+      "estimatedDup": [
+        {
+          "P": 7600,
+          "C": 205479.45205479453,
+          "T": 60.53333333333333,
+          "benefit": 27821.689497716896
+        },
+        {
+          "P": 19000,
+          "C": 410958.90410958906,
+          "T": 121.06666666666666,
+          "benefit": 59443.37899543379
+        },
+        {
+          "P": 38000,
+          "C": 616438.3561643836,
+          "T": 181.60000000000002,
+          "benefit": 98665.06849315068
+        }
+      ],
+      "noDup": [
+        {
+          "P": null,
+          "C": 205479.45205479453,
+          "T": 60.53333333333333,
+          "benefit": 20221.689497716896
+        },
+        {
+          "P": null,
+          "C": 410958.90410958906,
+          "T": 121.06666666666666,
+          "benefit": 40443.37899543379
+        },
+        {
+          "P": null,
+          "C": 616438.3561643836,
+          "T": 181.60000000000002,
+          "benefit": 60665.068493150684
+        }
+      ]
+    }
+  }
+}

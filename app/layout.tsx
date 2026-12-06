@@ -22,7 +22,7 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: titleDefault, template: `%s — ${site.name}` },
+  title: { default: titleDefault, template: `%s | ${site.name}` },
   description,
   applicationName: site.name,
   authors: [{ name: "Andrew Hoyle" }],

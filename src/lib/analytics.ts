@@ -309,3 +309,16 @@ export function applyConsent(choice: ConsentChoice | null): void {
   if (client) sync(client);
   else void load();
 }
+
+/**
+ * Records a product event in the tier the visitor chose: anonymous counting unless they accepted, and
+ * nothing at all after an objection or before PostHog loads. Never pass figures or anything typed.
+ */
+export function track(event: string, properties?: Record<string, string | number | boolean>): void {
+  if (!client || current === "objected") return;
+  try {
+    client.capture(event, properties);
+  } catch {
+    // Analytics must never break the page.
+  }
+}

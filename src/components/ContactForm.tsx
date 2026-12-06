@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Send, CheckCircle2 } from "lucide-react";
 import { buttonClass } from "@/src/components/ui";
 import { cn } from "@/src/lib/cn";
@@ -14,6 +14,12 @@ export function ContactForm() {
   const loaded = useRef<number>(Date.now());
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [msg, setMsg] = useState("");
+  const [topic, setTopic] = useState("");
+  // /contact?topic=Leakage%20review preselects a known booking topic.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("topic");
+    if (t && bookingTopics.includes(t)) setTopic(t);
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -104,7 +110,7 @@ export function ContactForm() {
             <label htmlFor="topic" className={label}>
               Topic
             </label>
-            <select id="topic" name="topic" defaultValue="" className={field}>
+            <select id="topic" name="topic" value={topic} onChange={(e) => setTopic(e.target.value)} className={field}>
               <option value="">—</option>
               {bookingTopics.map((t) => (
                 <option key={t}>{t}</option>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { pageMetadata } from "@/src/lib/seo";
 import Image from "next/image";
 import { JsonLd } from "@/src/components/JsonLd";
@@ -97,10 +98,13 @@ export default function FinancePage() {
               </div>
             ))}
           </div>
-          <div className="mt-10 text-center">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-5">
             <ButtonLink href="/contact" variant="primary">
               Discuss an engagement <ArrowRight className="h-4 w-4" />
             </ButtonLink>
+            <Link href="/leakage" className="py-2 text-sm font-semibold text-muted hover:text-brand">
+              Estimate your leakage first
+            </Link>
           </div>
         </Container>
       </Section>

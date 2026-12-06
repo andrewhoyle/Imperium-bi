@@ -11,7 +11,9 @@ export type InputId =
   | "vars" | "contra" | "ret" | "od" | "unc" | "jobs" | "cvr" | "cis";
 export type Inputs = Partial<Record<InputId, number | null>>;
 export type ShareId = LeakId | "lost";
-export type Shares = Record<ShareId, [number, number, number]>;
+/** A share left blank in a case is null: the leak is not available in that case, never 0. */
+export type ShareCases = [number | null, number | null, number | null];
+export type Shares = Record<ShareId, ShareCases>;
 export type Kind = "money" | "pct" | "num";
 
 export type InputDef = { id: InputId; label: string; kind: Kind; construction?: boolean };
@@ -47,7 +49,7 @@ export type LeakDef = {
 export const leaks: LeakDef[] = [
   { id: "late", group: "P", name: "Variations recorded late", needs: ["vars"], construction: true, shares: [{ id: "late", label: "Share recorded late" }, { id: "lost", label: "Share of those lost" }], action: "Log variations daily from site and price them within 7 days." },
   { id: "con", group: "P", name: "Contra charges missed", needs: ["contra"], construction: true, shares: [{ id: "con", label: "Share missed" }], action: "Raise the contra charge when the fault is recorded." },
-  { id: "dup", group: "P", name: "Overpayments", needs: ["spend"], shares: [{ id: "dup", label: "Share overpaid" }], action: "Match order, receipt and invoice, and check for duplicates before paying." },
+  { id: "dup", group: "P", name: "Overpayments (estimate)", needs: ["spend"], shares: [{ id: "dup", label: "Share overpaid" }], action: "Match order, receipt and invoice, and check for duplicates before paying." },
   { id: "rel", group: "C", name: "Overdue retention", needs: ["ret", "od"], construction: true, shares: [{ id: "rel", label: "Share released" }], action: "Keep a retention register with dates, documents and an owner." },
   { id: "gap", group: "C", name: "Slow billing", needs: ["turn", "bill", "tgt"], shares: [{ id: "gap", label: "Share of day gap closed" }], action: "Work to a billing calendar and collect evidence weekly." },
   { id: "cert", group: "C", name: "Aged uncertified work", needs: ["unc"], construction: true, shares: [{ id: "cert", label: "Share certified" }], action: "Chase weekly from a list with a reason and an owner." },
@@ -92,8 +94,10 @@ export function base(id: LeakId, d: Inputs): number | null {
 /** A leak's size in one case: GBP for profit and cash, days for time. */
 export function size(id: LeakId, d: Inputs, s: Shares, c: Case): number | null {
   const b = base(id, d);
-  if (b === null) return null;
-  return b * (s[id][c] / 100) * (id === "late" ? s.lost[c] / 100 : 1);
+  const share = s[id][c];
+  const lost = id === "late" ? s.lost[c] : 100;
+  if (b === null || share == null || lost == null) return null;
+  return b * (share / 100) * (lost / 100);
 }
 
 /** What the leak adds to the annual benefit, in GBP. */
@@ -137,7 +141,7 @@ export function steps(id: LeakId, d: Inputs, s: Shares, c: Case): Step[] | null 
   if (b === null || v === null || n === null) return null;
   const def = leaks.find((l) => l.id === id)!;
   if (id === "late") {
-    const late = b * (s.late[c] / 100);
+    const late = b * ((s.late[c] as number) / 100);
     return [
       { label: "All variations", value: b },
       { label: "Recorded on time", value: late - b },
@@ -164,18 +168,30 @@ export function steps(id: LeakId, d: Inputs, s: Shares, c: Case): Step[] | null 
 }
 
 /**
- * Reads a typed figure. Money accepts 60m, 60,000k or 60,000,000. Returns null
- * for blank and undefined for anything that isn't a valid non-negative figure.
+ * Reads a typed figure by its kind. Money accepts 60m, 60,000k or 60,000,000; a percentage may end in
+ * one %; commas only as thousands separators. Returns null for blank and undefined for anything that
+ * isn't a valid non-negative figure of that kind.
  */
 export function parseFigure(text: string, kind: Kind): number | null | undefined {
-  const t = text.replace(/[,\s%]/g, "").toLowerCase();
+  let t = text.replace(/\s/g, "").toLowerCase();
   if (t === "") return null;
-  const m = /^(\d+\.?\d*|\.\d+)([km]?)$/.exec(t);
-  if (!m || (m[2] && kind !== "money")) return undefined;
-  const scale = m[2] === "m" ? 1e6 : m[2] === "k" ? 1e3 : 1;
-  const v = Math.round(Number(m[1]) * scale * 1e6) / 1e6;
+  if (kind === "pct" && t.endsWith("%")) t = t.slice(0, -1);
+  const m = /^(\d{1,3}(?:,\d{3})+|\d+)?(\.\d+)?([km]?)$/.exec(t);
+  if (!m || (!m[1] && !m[2]) || (m[3] && kind !== "money")) return undefined;
+  const scale = m[3] === "m" ? 1e6 : m[3] === "k" ? 1e3 : 1;
+  const raw = Number(`${(m[1] ?? "0").replace(/,/g, "")}${m[2] ?? ""}`);
+  const v = Math.round(raw * scale * 1e6) / 1e6;
   if (!Number.isFinite(v) || v > 1e12 || (kind === "pct" && v > 100)) return undefined;
   return v;
+}
+
+/** Why a case's share can't be used: cautious must not exceed likely, nor likely best. */
+export function shareOrderProblem(cases: ShareCases): string | null {
+  const [a, b, c] = cases;
+  if (a != null && b != null && a > b) return "Cautious can't be above likely";
+  if (b != null && c != null && b > c) return "Likely can't be above best";
+  if (a != null && c != null && a > c) return "Cautious can't be above best";
+  return null;
 }
 
 /** GBP as thousands with a k suffix, negatives in brackets. */

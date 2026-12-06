@@ -20,7 +20,7 @@ export default function ContactPage() {
           Let&apos;s talk about your <span className="text-brand">numbers.</span>
         </h1>
         <p className="mt-3 text-muted">
-          Tell us what you&apos;re trying to solve — or book a call. We&apos;ll be in touch within one business day.
+          Tell us what you&apos;re trying to solve, or book a call. We&apos;ll be in touch within one business day.
         </p>
 
         <div className="mt-8">

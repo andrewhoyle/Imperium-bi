@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import {
   activeLeaks, benefit, defaultShares as S, exampleInputs as X, formatInput, formatK, leaks,
-  parseFigure, size, steps, totals, type Case, type Inputs,
+  parseFigure, shareOrderProblem, size, steps, totals, type Case, type Inputs,
 } from "./leakage";
 
 const near = (a: number | null, b: number) =>
@@ -62,4 +62,30 @@ test("reads and writes figures", () => {
   assert.equal(parseFigure("5k", "num"), undefined);
   for (const v of [60e6, 250, 1234567.89, 0]) assert.equal(parseFigure(formatInput(v, "money"), "money"), v);
   assert.deepEqual([formatK(1306000), formatK(-810000), formatK(4500), formatK(0), formatK(-1)], ["1,306k", "(810k)", "4.5k", "0k", "0k"]);
+});
+
+test("parses each kind on its own rules", () => {
+  assert.equal(parseFigure("5%", "money"), undefined);
+  assert.equal(parseFigure("5%", "num"), undefined);
+  assert.equal(parseFigure("6,0,0", "money"), undefined);
+  assert.equal(parseFigure("1,234.5", "num"), 1234.5);
+  assert.equal(parseFigure("12.5 %", "pct"), 12.5);
+  assert.equal(parseFigure(".5", "pct"), 0.5);
+});
+
+test("a blank share leaves that case not available, never 0", () => {
+  const s = { ...S, mon: [null, 20, 30] as [null, number, number] };
+  assert.equal(size("mon", X, s, 0), null);
+  near(size("mon", X, s, 1), 72);
+  assert.ok(totals(X, s, 0, false).missing.includes("Month end"));
+  const l = { ...S, lost: [5, null, 15] as [number, null, number] };
+  assert.equal(size("late", X, l, 1), null);
+});
+
+test("cautious, likely and best stay in order", () => {
+  assert.equal(shareOrderProblem([10, 20, 30]), null);
+  assert.equal(shareOrderProblem([null, 20, 30]), null);
+  assert.ok(shareOrderProblem([25, 20, 30]));
+  assert.ok(shareOrderProblem([10, 40, 30]));
+  assert.ok(shareOrderProblem([40, null, 30]));
 });
