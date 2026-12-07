@@ -18,6 +18,8 @@ const days = (v: number) => `${v.toLocaleString("en-GB", { maximumFractionDigits
 const amount = (l: LeakDef, v: number) => (l.group === "T" ? days(v) : formatK(v));
 const ring = "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 const btn = cn("min-h-9 rounded-lg border border-slate-600 px-3 text-xs font-semibold text-white hover:border-brand", ring);
+/** The AIStrategise scorecard, which reads an estimate from the fragment and keeps it only if the visitor ticks a box. */
+const SCORECARD = "https://app.aistrategise.com/scorecard?src=imperium-leakage";
 
 /** A text box that keeps the last valid figure and says when what's typed isn't one. */
 function Figure({ id, label, kind, value, onChange }: { id: string; label: string; kind: Kind; value: number | null | undefined; onChange: (v: number | null) => string | null | void }) {
@@ -400,7 +402,21 @@ function NextSteps({ all, inputs, shares, construction, sel }: { all: Totals[]; 
         </button>
         <button type="button" className={btn} onClick={link}>{copied ? "Link copied" : "Copy a link to it"}</button>
         <button type="button" className={btn} onClick={() => { track("leakage_printed"); window.print(); }}>Print or save as PDF</button>
+        <a
+          href={SCORECARD}
+          onClick={(e) => {
+            // Built on click so the link carries the figures as they are now, in the fragment only.
+            e.currentTarget.href = `${SCORECARD}#${encodeEstimate({ inputs, shares, construction, sel })}`;
+            track("leakage_cta", { to: "scorecard" });
+          }}
+          className={cn(btn, "inline-flex items-center gap-1")}
+        >
+          Take it to the AI scorecard <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+        </a>
       </div>
+      <p className="mt-2 text-xs text-slate-300">
+        The free AIStrategise scorecard shows where AI could help. Your figures go with the link but stay in your browser: AIStrategise sees them only if you choose to add them to your scorecard.
+      </p>
       {mail === "sent" ? (
         <p className="mt-2 text-sm text-slate-200" role="status">Sent. Check your inbox; we may reply once about it.</p>
       ) : mail !== "closed" ? (
