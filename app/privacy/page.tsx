@@ -26,7 +26,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
   },
   {
     h: "2. When you contact us (inbound)",
-    body: "If you submit an enquiry or booking form, we process the details you give us (name, email, message) to respond to and manage your enquiry — legal basis: our legitimate interest in answering you, and steps toward a contract. These are handled via our email and hosting providers and reach our inbox; we do not sell them. If you ask the leakage estimator to email you your estimate, we process your name, email and the headline figures it sends (never the figures you typed) on the same basis, to send it and reply once.",
+    body: "If you submit an enquiry or booking form, we process the details you give us (name, email, message) to respond to and manage your enquiry — legal basis: our legitimate interest in answering you, and steps toward a contract. These are handled via our email and hosting providers and reach our inbox; we do not sell them. If you ask the leakage estimator to email you your estimate, we process your name, email and the headline figures it sends (never the figures you typed) on the same basis, to send it and reply once. If you take your estimate to the AIStrategise scorecard, the figures travel in the part of the link after the # sign, which browsers never send to a server; AIStrategise receives them only if you tick the box there to add them to your scorecard.",
   },
   {
     h: "3. Business-development outreach (outbound)",
