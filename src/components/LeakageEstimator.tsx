@@ -421,7 +421,7 @@ function NextSteps({ all, inputs, shares, packs, sel }: { all: Totals[]; inputs:
           href={SCORECARD}
           onClick={(e) => {
             // Built on click so the link carries the figures as they are now, in the fragment only.
-            e.currentTarget.href = `${SCORECARD}#${encodeEstimate({ inputs, shares, construction, sel })}`;
+            e.currentTarget.href = `${SCORECARD}#${encodeEstimate({ inputs, shares, packs, sel })}`;
             track("leakage_cta", { to: "scorecard" });
           }}
           className={cn(btn, "inline-flex items-center gap-1")}
