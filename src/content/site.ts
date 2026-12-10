@@ -31,6 +31,41 @@ export const nav: { label: string; href: string }[] = [
   { label: "Contact", href: "/contact" },
 ];
 
+/** The header's drop-down menu: every page, in sections. */
+export const navSections: { title: string; links: { label: string; href: string; about?: string }[] }[] = [
+  {
+    title: "Services",
+    links: [
+      { label: "Fractional", href: "/fractional", about: "Finance leadership, part time" },
+      { label: "Finance & FP&A", href: "/finance", about: "Planning, reporting and forecasts" },
+      { label: "Data & BI", href: "/data-bi", about: "Dashboards and joined-up data" },
+      { label: "AI", href: "/ai", about: "AI strategy and governed AI" },
+    ],
+  },
+  {
+    title: "Tools",
+    links: [
+      { label: "Leakage estimator", href: "/leakage", about: "What leaks in profit, cash and time" },
+      { label: "Ecosystem", href: "/ecosystem", about: "How the Imperium apps fit together" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "Home", href: "/" },
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
+    ],
+  },
+];
+
 export type Stat = { stat: string; unit?: string; label: string };
 export const stats: Stat[] = [
   { stat: "25", unit: "yr", label: "Finance & BI experience" },
