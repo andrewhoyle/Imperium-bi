@@ -6,6 +6,8 @@ import { SiteFooter } from "@/src/components/SiteFooter";
 import { CookieConsent } from "@/src/components/CookieConsent";
 import { VercelAnalytics } from "@/src/components/VercelAnalytics";
 import { site } from "@/src/content/site";
+import { themeScript } from "@/src/lib/theme";
+import { Spotlight } from "@/src/components/Spotlight";
 
 const heading = Montserrat({
   subsets: ["latin"],
@@ -77,7 +79,10 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${heading.variable} ${body.variable}`}>
+    <html lang="en-GB" className={`${heading.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-screen bg-bg text-ink antialiased">
         <a
           href="#main"
@@ -93,6 +98,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <VercelAnalytics />
+        <Spotlight />
         <CookieConsent />
       </body>
     </html>

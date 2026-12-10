@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MotionToggle } from "@/src/components/MotionToggle";
 import Image from "next/image";
 import { nav, site } from "@/src/content/site";
 import { Container } from "@/src/components/ui";
@@ -11,8 +12,8 @@ export function SiteFooter() {
         <div className="max-w-sm">
           <div className="flex items-center gap-2.5">
             <Image src="/logo.png" alt="" width={40} height={27} className="h-7 w-auto" />
-            <span className="font-display text-lg font-extrabold uppercase tracking-[0.14em] text-white">
-              Imperium <span className="text-brand">BI</span>
+            <span className="font-display text-lg font-extrabold uppercase tracking-[0.14em] text-ink">
+              Imperium <span className="text-brand-fg">BI</span>
             </span>
           </div>
           <p className="mt-3 text-sm text-muted">
@@ -25,7 +26,7 @@ export function SiteFooter() {
               href="https://aistrategise.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-brand underline underline-offset-2 hover:text-white"
+              className="text-brand-fg underline underline-offset-2 hover:text-ink"
             >
               AIStrategise
             </a>
@@ -41,7 +42,7 @@ export function SiteFooter() {
               <Link
                 key={n.href}
                 href={n.href}
-                className="inline-flex min-h-8 items-center text-sm text-muted hover:text-accent"
+                className="inline-flex min-h-8 items-center text-sm text-muted hover:text-brand-fg"
               >
                 {n.label}
               </Link>
@@ -56,13 +57,13 @@ export function SiteFooter() {
           <div className="mt-2 flex flex-col gap-1 text-sm text-muted">
             <a
               href={`mailto:${site.email}`}
-              className="inline-flex min-h-8 items-center hover:text-accent"
+              className="inline-flex min-h-8 items-center hover:text-brand-fg"
             >
               {site.email}
             </a>
             <a
               href={`tel:${site.phone}`}
-              className="inline-flex min-h-8 items-center hover:text-accent"
+              className="inline-flex min-h-8 items-center hover:text-brand-fg"
             >
               {site.phoneDisplay}
             </a>
@@ -70,7 +71,7 @@ export function SiteFooter() {
               href={site.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-8 items-center hover:text-accent"
+              className="inline-flex min-h-8 items-center hover:text-brand-fg"
             >
               LinkedIn
             </a>
@@ -82,15 +83,16 @@ export function SiteFooter() {
         <span>
           © 2026 {site.legalName} · Company No. {site.companyNo}
         </span>
-        <span>
-          <Link href="/privacy" className="inline-block py-1 hover:text-accent">
+        <span className="flex flex-wrap items-center gap-x-1">
+          <MotionToggle className="static mr-3 min-h-8" />
+          <Link href="/privacy" className="inline-block py-1 hover:text-brand-fg">
             Privacy Notice
           </Link>{" "}
           ·{" "}
-          <Link href="/terms" className="inline-block py-1 hover:text-accent">
+          <Link href="/terms" className="inline-block py-1 hover:text-brand-fg">
             Terms of Use
           </Link>
-          <CookieSettingsButton before=" · " className="cursor-pointer py-1 hover:text-accent" /> ·{" "}
+          <CookieSettingsButton before=" · " className="cursor-pointer py-1 hover:text-brand-fg" /> ·{" "}
           {site.address}
         </span>
       </Container>

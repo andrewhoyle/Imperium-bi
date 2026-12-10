@@ -40,14 +40,14 @@ const spokes: [number, number][] = [
 export default function EcosystemPage() {
   return (
     <>
-      <section className="relative overflow-hidden bg-deep">
+      <section className="scheme-dark relative overflow-hidden bg-deep">
         <div className="hero-grid" aria-hidden="true" />
         <Container className="relative z-10 py-20 sm:py-24">
-          <p className="font-display text-[0.62rem] uppercase tracking-[0.4em] text-brand">Ecosystem</p>
-          <h1 className="mt-4 max-w-5xl font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-6xl">
+          <p className="font-display text-[0.62rem] uppercase tracking-[0.4em] text-brand-fg">Ecosystem</p>
+          <h1 className="mt-4 max-w-5xl font-display text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-6xl">
             The Imperium <span className="text-gradient">ecosystem</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
             Finance, data and AI services and platforms from Imperium Business Intelligence Ltd, grouped by what your
             business needs: plan, fund, run, report, build, enable, govern and protect.
           </p>
@@ -81,14 +81,14 @@ export default function EcosystemPage() {
             <div className="relative grid grid-cols-1 gap-5 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-3 lg:gap-8">
               <div className="order-first flex items-center justify-center sm:col-span-2 lg:order-none lg:col-span-1 lg:col-start-2 lg:row-start-2">
                 <div className="flex w-full max-w-xs flex-col items-center justify-center rounded-full border border-brand/40 bg-deep px-8 py-10 text-center shadow-[0_0_60px_-10px_rgba(24,217,192,0.45)]">
-                  <span className="font-display text-3xl font-extrabold uppercase tracking-[0.12em] text-white">
+                  <span className="font-display text-3xl font-extrabold uppercase tracking-[0.12em] text-ink">
                     Imperium
                   </span>
-                  <span className="mt-1 text-[0.65rem] uppercase tracking-[0.3em] text-brand">
+                  <span className="mt-1 text-[0.65rem] uppercase tracking-[0.3em] text-brand-fg">
                     Business Intelligence
                   </span>
-                  <span className="mt-3 text-sm text-slate-300">
-                    Governed AI finance function <span className="text-brand">*</span>
+                  <span className="mt-3 text-sm text-muted">
+                    Governed AI finance function <span className="text-brand-fg">*</span>
                   </span>
                 </div>
               </div>
@@ -111,15 +111,15 @@ export default function EcosystemPage() {
                   <ul className="mt-4 flex flex-col gap-3">
                     {g.items.map((i) => (
                       <li key={i.name}>
-                        <span className="font-semibold text-white">
+                        <span className="font-semibold text-ink">
                           {i.href ? (
-                            <Link href={i.href} className="underline decoration-brand/60 underline-offset-4 hover:text-brand">
+                            <Link href={i.href} className="underline decoration-brand/60 underline-offset-4 hover:text-brand-fg">
                               {i.name}
                             </Link>
                           ) : (
                             i.name
                           )}
-                          {i.soon && <span className="ml-1 text-brand">*</span>}
+                          {i.soon && <span className="ml-1 text-brand-fg">*</span>}
                         </span>
                         <span className="block text-sm leading-relaxed text-muted">{i.blurb}</span>
                       </li>
@@ -131,7 +131,7 @@ export default function EcosystemPage() {
           </div>
 
           <p className="mt-8 text-sm text-faint">
-            <span className="text-brand">*</span> Coming soon
+            <span className="text-brand-fg">*</span> Coming soon
           </p>
         </Container>
       </Section>

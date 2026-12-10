@@ -38,7 +38,7 @@ export default function DataBiPage() {
           <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
             {aiItems.map((a) => (
               <div key={a.title} className="flex flex-col gap-2 bg-bg-soft p-6">
-                <span className="font-display font-semibold text-white">{a.title}</span>
+                <span className="font-display font-semibold text-ink">{a.title}</span>
                 <span className="text-sm leading-relaxed text-muted">{a.blurb}</span>
                 <span className="mt-auto pt-2 font-display text-[0.6rem] uppercase tracking-[0.15em] text-faint">
                   {a.sector}
@@ -53,7 +53,7 @@ export default function DataBiPage() {
               href="https://aistrategise.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-brand hover:underline"
+              className="text-brand-fg hover:underline"
             >
               AIStrategise →
             </a>

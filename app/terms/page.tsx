@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/src/lib/seo";
 import { Container, Section } from "@/src/components/ui";
+import { Tabs } from "@/src/components/Tabs";
 import { site } from "@/src/content/site";
 
 export const metadata: Metadata = pageMetadata({
@@ -11,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/terms",
 });
 
-const link = "text-brand hover:underline";
+const link = "text-brand-fg hover:underline";
 
 const sections: { h: string; body: React.ReactNode }[] = [
   {
@@ -93,16 +94,28 @@ export default function TermsPage() {
   return (
     <Section>
       <Container>
-        <p className="font-display text-[0.58rem] uppercase tracking-[0.4em] text-brand">Legal</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold text-white">Terms of Use</h1>
+        <p className="font-display text-[0.58rem] uppercase tracking-[0.4em] text-brand-fg">Legal</p>
+        <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Terms of Use</h1>
         <p className="mt-2 text-sm text-faint">{site.legalName} · Last updated: 13 November 2026</p>
-        <div className="mt-8 max-w-4xl space-y-6 leading-relaxed text-muted">
-          {sections.map((s) => (
-            <section key={s.h}>
-              <h2 className="font-display text-lg font-semibold text-white">{s.h}</h2>
-              <div className="mt-2">{s.body}</div>
-            </section>
-          ))}
+        <div className="mt-10">
+          <Tabs
+            label="Sections"
+            layout="side"
+            tabs={sections.map((s) => ({
+              id: s.h
+                .replace(/^\d+\.\s*/, "")
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, ""),
+              label: s.h.replace(/^\d+\.\s*/, ""),
+              content: (
+                <div className="max-w-3xl leading-relaxed text-muted">
+                  <h2 className="font-display text-2xl font-semibold text-ink">{s.h}</h2>
+                  <div className="mt-3">{s.body}</div>
+                </div>
+              ),
+            }))}
+          />
         </div>
       </Container>
     </Section>

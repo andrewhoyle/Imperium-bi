@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/src/lib/seo";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { Container, Section, SectionHeading, ButtonLink, buttonClass } from "@/src/components/ui";
+import { Tabs } from "@/src/components/Tabs";
 import { aiSite, aiServices, aiSuite } from "@/src/content/site";
 
 export const metadata: Metadata = pageMetadata({
@@ -40,8 +41,16 @@ export default function AiPage() {
       </Section>
 
       {/* Services */}
-      <Section alt>
+      <Section className="!pt-10 sm:!pt-12">
         <Container>
+          <Tabs
+            label="Artificial intelligence"
+            tabs={[
+              {
+                id: "what-we-do",
+                label: "What the AI practice does",
+                content: (
+                  <>
           <SectionHeading
             eyebrow="What the AI practice does"
             title="Strategy and engineering, in one place."
@@ -50,7 +59,7 @@ export default function AiPage() {
           <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {aiServices.map((s) => (
               <div key={s.name} className="flex flex-col gap-2 bg-bg-soft p-5">
-                <span className="font-display text-sm font-semibold text-white">{s.name}</span>
+                <span className="font-display text-sm font-semibold text-ink">{s.name}</span>
                 <span className="text-sm leading-relaxed text-muted">{s.blurb}</span>
                 <span className="mt-auto pt-2 font-display text-[0.62rem] uppercase tracking-[0.15em] text-faint">
                   {s.sector}
@@ -58,18 +67,20 @@ export default function AiPage() {
               </div>
             ))}
           </div>
-        </Container>
-      </Section>
-
-      {/* Imperium Suite */}
-      <Section>
-        <Container>
+        </>
+                ),
+              },
+              {
+                id: "platform",
+                label: "The platform",
+                content: (
+                  <>
           <SectionHeading eyebrow="The platform" title={aiSuite.name} lead={aiSuite.blurb} />
           <div className="mt-8 flex flex-wrap gap-2">
             {aiSuite.components.map((c) => (
               <span
                 key={c}
-                className="rounded-full border border-line bg-bg-soft px-4 py-2 font-display text-xs font-semibold text-white"
+                className="rounded-full border border-line bg-bg-soft px-4 py-2 font-display text-xs font-semibold text-ink"
               >
                 {c}
               </span>
@@ -79,16 +90,19 @@ export default function AiPage() {
             Governance-first by design — approval workflows, audit trails and visibility built in,
             so AI stays accountable in regulated and finance-critical environments.
           </p>
+        </>
+                ),
+              },
+            ]}
+          />
         </Container>
       </Section>
-
-      {/* CTA */}
       <Section dark className="!bg-deep">
         <Container className="text-center">
-          <h2 className="font-display text-3xl font-semibold text-white sm:text-4xl">
+          <h2 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
             Thinking about AI, but wary of the hype?
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-slate-300">
+          <p className="mx-auto mt-3 max-w-xl text-muted">
             Start with a conversation about where it would genuinely pay off — no jargon, no
             obligation.
           </p>
@@ -100,7 +114,7 @@ export default function AiPage() {
               href={aiSite.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonClass("outline") + " border-white/20 text-white hover:bg-white/10"}
+              className={buttonClass("outline") + " border-ink/20 text-ink hover:bg-ink/10"}
             >
               Visit AIStrategise <ArrowUpRight className="h-4 w-4" />
             </a>

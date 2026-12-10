@@ -61,8 +61,8 @@ export function ContactForm() {
   if (status === "ok") {
     return (
       <div className="rounded-2xl border border-line bg-bg-soft p-8 text-center">
-        <CheckCircle2 className="mx-auto h-10 w-10 text-brand" />
-        <h3 className="mt-3 font-display text-lg font-semibold text-white">Message sent</h3>
+        <CheckCircle2 className="mx-auto h-10 w-10 text-brand-fg" />
+        <h3 className="mt-3 font-display text-lg font-semibold text-ink">Message sent</h3>
         <p className="mt-1 text-sm text-muted">
           Thanks — we&apos;ll be in touch within one business day.
         </p>
@@ -140,7 +140,7 @@ export function ContactForm() {
         <Send className={cn("h-4 w-4", status === "sending" && "animate-pulse")} />
         {status === "sending" ? "Sending…" : "Send message"}
       </button>
-      {status === "error" && <p className="text-sm text-amber-300">{msg}</p>}
+      {status === "error" && <p className="text-sm text-warn-fg">{msg}</p>}
       <p className="text-xs text-faint">No spam — your details are only used to reply to your enquiry.</p>
     </form>
   );

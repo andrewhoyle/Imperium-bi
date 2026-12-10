@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/src/lib/seo";
 import { Container, Section } from "@/src/components/ui";
+import { Tabs } from "@/src/components/Tabs";
 import { site } from "@/src/content/site";
 
 export const metadata: Metadata = pageMetadata({
@@ -17,7 +18,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
       <>
         {site.legalName}, registered in England &amp; Wales, company no. {site.companyNo},
         registered office {site.address}. We are the data controller. Contact:{" "}
-        <a className="text-brand hover:underline" href={`mailto:${site.email}`}>
+        <a className="text-brand-fg hover:underline" href={`mailto:${site.email}`}>
           {site.email}
         </a>
         .
@@ -48,7 +49,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
         marketing at any time (email above) and we&apos;ll stop. Complaints: the Information
         Commissioner&apos;s Office (
         <a
-          className="text-brand hover:underline"
+          className="text-brand-fg hover:underline"
           href="https://ico.org.uk"
           target="_blank"
           rel="noopener noreferrer"
@@ -68,7 +69,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
           analytics (hosted in the EU, acting as our processor) in two ways.
         </p>
         <p className="mt-2">
-          <strong className="text-white">Anonymous counting, without cookies.</strong> By default we
+          <strong className="text-ink">Anonymous counting, without cookies.</strong> By default we
           count the pages viewed, clicks (never what you type) and browser and device type, to
           understand and improve the site. We send page addresses without any fragment or query
           string other than campaign tags (the utm_ parameters in links from emails and adverts),
@@ -81,7 +82,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
           that choice, in your browser&apos;s local storage.
         </p>
         <p className="mt-2">
-          <strong className="text-white">
+          <strong className="text-ink">
             Analytics with device storage and masked session replay, only if you accept.
           </strong>{" "}
           If you choose &ldquo;Accept&rdquo;, PostHog also keeps an identifier in your
@@ -109,16 +110,28 @@ export default function PrivacyPage() {
   return (
     <Section>
       <Container>
-        <p className="font-display text-[0.58rem] uppercase tracking-[0.4em] text-brand">Legal</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold text-white">Privacy Notice</h1>
+        <p className="font-display text-[0.58rem] uppercase tracking-[0.4em] text-brand-fg">Legal</p>
+        <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Privacy Notice</h1>
         <p className="mt-2 text-sm text-faint">{site.legalName} · Last updated: 8 November 2026</p>
-        <div className="mt-8 max-w-4xl space-y-6 leading-relaxed text-muted">
-          {sections.map((s) => (
-            <section key={s.h}>
-              <h2 className="font-display text-lg font-semibold text-white">{s.h}</h2>
-              <div className="mt-2">{s.body}</div>
-            </section>
-          ))}
+        <div className="mt-10">
+          <Tabs
+            label="Sections"
+            layout="side"
+            tabs={sections.map((s) => ({
+              id: s.h
+                .replace(/^\d+\.\s*/, "")
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, ""),
+              label: s.h.replace(/^\d+\.\s*/, ""),
+              content: (
+                <div className="max-w-3xl leading-relaxed text-muted">
+                  <h2 className="font-display text-2xl font-semibold text-ink">{s.h}</h2>
+                  <div className="mt-3">{s.body}</div>
+                </div>
+              ),
+            }))}
+          />
         </div>
       </Container>
     </Section>

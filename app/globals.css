@@ -12,11 +12,61 @@
   --color-accent: #18d9c0;
   --color-dark: #080b11;
   --color-dark-soft: #0c1018;
+  --color-surface: #0c1018;
+  /* Teal and amber for text: bright on dark, deeper on white so they keep their contrast. */
+  --color-brand-fg: #18d9c0;
+  --color-warn-fg: #fcd34d;
 
   --font-sans:
     var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
   --font-display: var(--font-heading), "Montserrat", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Dark is the house style; a visitor can switch to light (ThemeToggle). Navy bands
+   (.scheme-dark: the hero and closing calls to action) stay navy in both. */
+[data-theme="light"] {
+  --color-bg: #ffffff;
+  --color-bg-soft: #f4f7fa;
+  --color-surface: #ffffff;
+  --color-ink: #080b11;
+  --color-muted: #3b4357;
+  --color-faint: #5b6480;
+  --color-line: #e3e8ef;
+  --color-brand-fg: #077a6d;
+  --color-warn-fg: #9a5b00;
+  color-scheme: light;
+}
+.scheme-dark,
+[data-theme="light"] .scheme-dark {
+  --color-bg: #080b11;
+  --color-bg-soft: #0c1018;
+  --color-surface: #0c1018;
+  --color-ink: #ffffff;
+  --color-muted: #cdd2e0;
+  --color-faint: #8b93b5;
+  --color-line: #1c2332;
+  --color-brand-fg: #18d9c0;
+  --color-warn-fg: #fcd34d;
+  color-scheme: dark;
+  color: var(--color-ink);
+}
+html {
+  color-scheme: dark;
+}
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+[data-theme="light"] .text-gradient {
+  background-image: linear-gradient(90deg, #067a6d, #0aa592 55%, #0a8fa3);
+}
+[data-theme="light"] .scheme-dark .text-gradient {
+  background-image: linear-gradient(90deg, #18d9c0, #7be9da);
+}
+[data-theme="light"] .card {
+  box-shadow: 0 1px 2px rgba(8, 11, 17, 0.04), 0 8px 24px -16px rgba(8, 11, 17, 0.12);
 }
 
 @layer base {
@@ -130,6 +180,22 @@ a:focus-visible {
     animation: none;
   }
 }
+.card-hover {
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in oklab, var(--color-brand) 45%, transparent);
+  box-shadow: 0 18px 40px -24px rgba(24, 217, 192, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-hover:hover {
+    transform: none;
+  }
+}
 
 /* Printing the leakage estimator: its figures only, dark text on white, bars kept. */
 @media print {
@@ -137,3 +203,363 @@ a:focus-visible {
   body, .ph-no-capture, .ph-no-capture * { background: transparent !important; color: #000 !important; border-color: #999 !important; box-shadow: none !important; }
   .ph-no-capture [aria-hidden="true"] span { print-color-adjust: exact; -webkit-print-color-adjust: exact; background: #12988a !important; }
 }
+/* ---- Tabs (owner, 10 Dec 2026: less scrolling, more tabs) ---- */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.tab-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, var(--color-brand), #3fe6d0);
+  box-shadow: 0 8px 22px -10px rgba(24, 217, 192, 0.75);
+  opacity: 0;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tabs-list[data-ready] .tab-pill {
+  opacity: 1;
+}
+/* Before the script measures the open tab, colour it directly. */
+.tabs-list:not([data-ready]) [aria-selected="true"] {
+  background: var(--color-brand);
+}
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tab-panel-in > * {
+  animation: tab-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tab-panel-in > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.tab-panel-in > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.tab-panel-in > *:nth-child(n + 4) {
+  animation-delay: 0.18s;
+}
+/* Cards inside a tab rise in one after another. */
+.tab-panel-in .stagger > * {
+  animation: tab-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tab-panel-in .stagger > *:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.tab-panel-in .stagger > *:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.tab-panel-in .stagger > *:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.tab-panel-in .stagger > *:nth-child(5) {
+  animation-delay: 0.2s;
+}
+.tab-panel-in .stagger > *:nth-child(6) {
+  animation-delay: 0.25s;
+}
+.tab-panel-in .stagger > *:nth-child(n + 7) {
+  animation-delay: 0.3s;
+}
+/* Inside tabs, the scroll reveal would fight the tab animation. */
+.tab-panel :where(.reveal) {
+  animation: none;
+}
+
+/* ---- Spotlight: a soft glow follows the pointer across cards (Spotlight.tsx) ---- */
+.card {
+  position: relative;
+  isolation: isolate;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(24, 217, 192, 0.13),
+    transparent 60%
+  );
+}
+.card:hover::after {
+  opacity: 1;
+}
+
+/* ---- Glowing border that travels round a feature (hero figure, scorecard tile) ---- */
+@property --spin {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes spin-border {
+  to {
+    --spin: 360deg;
+  }
+}
+.glow-border {
+  position: relative;
+}
+.glow-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--spin),
+    transparent 0deg,
+    rgba(24, 217, 192, 0.9) 60deg,
+    rgba(31, 166, 196, 0.6) 110deg,
+    transparent 170deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin-border 6s linear infinite;
+}
+
+/* ---- Shimmer across the gradient words in the hero headline ---- */
+@keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+.text-shimmer {
+  background-image: linear-gradient(90deg, #18d9c0, #7be9da 25%, #3fd2e6 50%, #7be9da 75%, #18d9c0);
+  background-size: 200% auto;
+  animation: shimmer 6s linear infinite;
+}
+[data-theme="light"] .text-shimmer:not(.scheme-dark *) {
+  background-image: linear-gradient(90deg, #067a6d, #0aa592 25%, #0a8fa3 50%, #0aa592 75%, #067a6d);
+}
+
+/* ---- The five stages: a light that travels along the line, stage by stage ---- */
+@keyframes travel {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+.travel-dot {
+  position: absolute;
+  top: 50%;
+  width: 72px;
+  height: 6px;
+  margin-top: -3px;
+  margin-left: -36px;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, #fff, rgba(24, 217, 192, 0.9), transparent);
+  filter: blur(1px);
+  animation: travel 5s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+@keyframes stage-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(24, 217, 192, 0);
+  }
+  10% {
+    box-shadow: 0 0 0 6px rgba(24, 217, 192, 0.25);
+  }
+  25% {
+    box-shadow: 0 0 0 0 rgba(24, 217, 192, 0);
+  }
+}
+.stage-node {
+  animation: stage-glow 5s ease-out infinite;
+}
+
+/* ---- Pause: one switch stops everything that moves, on every page, and is remembered ---- */
+[data-motion="paused"] *,
+[data-motion="paused"] *::before,
+[data-motion="paused"] *::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-pill {
+    transition: none;
+  }
+  .tab-panel-in > *,
+  .tab-panel-in .stagger > *,
+  .glow-border::before,
+  .text-shimmer,
+  .travel-dot,
+  .stage-node {
+    animation: none;
+  }
+  .travel-dot {
+    display: none;
+  }
+}
+
+@media print {
+  [role="tabpanel"][hidden] {
+    display: block !important;
+  }
+  [role="tablist"],
+  .tabs-pager,
+  .motion-toggle {
+    display: none !important;
+  }
+}
+/* ---- Hero illustration: how one AI action is handled (ActionFlow) ----
+   Each row runs the same 12 s loop, offset by its delay: it slides in, shows "Checking",
+   then its outcome. Only opacity and transform animate, so it stays on the compositor. */
+@keyframes flow-row {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  6%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+@keyframes flow-checking {
+  0%,
+  8% {
+    opacity: 0;
+  }
+  10%,
+  22% {
+    opacity: 1;
+  }
+  24%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes flow-result {
+  0%,
+  23% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  27%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes flow-scan {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+@keyframes chain-link {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.flow-row {
+  animation: flow-row 12s ease-in-out infinite both;
+}
+.flow-checking {
+  animation: flow-checking 12s linear infinite both;
+}
+.flow-result {
+  animation: flow-result 12s ease-out infinite both;
+}
+.flow-scan {
+  animation: flow-scan 2.6s ease-in-out infinite;
+}
+.pulse-dot {
+  animation: pulse-dot 2s ease-out infinite;
+}
+.chain-link {
+  animation: chain-link 3s ease-in-out infinite;
+}
+
+/* The hero's Pause background button (MotionToggle) stops everything that moves under it. */
+[data-motion="paused"] .aurora-orb,
+[data-motion="paused"] .hero-grid::before,
+[data-motion="paused"] .flow-row,
+[data-motion="paused"] .flow-checking,
+[data-motion="paused"] .flow-result,
+[data-motion="paused"] .flow-scan,
+[data-motion="paused"] .pulse-dot,
+[data-motion="paused"] .chain-link,
+[data-motion="paused"] .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-orb,
+  .hero-grid::before,
+  .flow-scan,
+  .pulse-dot,
+  .chain-link,
+  .marquee-track {
+    animation: none;
+  }
+  /* The illustration shows its finished state, still. */
+  .flow-row,
+  .flow-result {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .flow-checking {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ---- A slow strip of the assistants we work with ---- */

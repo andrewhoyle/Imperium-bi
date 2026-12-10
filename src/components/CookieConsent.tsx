@@ -100,7 +100,7 @@ export function CookieConsent() {
         session with all text, images and inputs masked. Either way we record the pages you view and
         what you click, never what you type, using PostHog (hosted in the EU). You can stop all
         counting below, or at any time under Cookie settings in the footer. See our{" "}
-        <Link href="/privacy" className="text-brand hover:underline">
+        <Link href="/privacy" className="text-brand-fg hover:underline">
           privacy notice
         </Link>
         .

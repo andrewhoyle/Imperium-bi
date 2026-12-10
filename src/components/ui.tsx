@@ -28,7 +28,7 @@ export function Section({
   return (
     <section
       id={id}
-      className={cn("py-16 sm:py-24", alt && "bg-bg-soft", dark && "bg-deep text-white", className)}
+      className={cn("py-16 sm:py-24", alt && "bg-bg-soft", dark && "scheme-dark bg-deep text-ink", className)}
     >
       {children}
     </section>
@@ -40,7 +40,7 @@ export function Eyebrow({ children, dark }: { children: React.ReactNode; dark?: 
     <span
       className={cn(
         "inline-block text-xs font-semibold uppercase tracking-[0.18em]",
-        dark ? "text-cyan-300" : "text-brand",
+        dark ? "text-brand-fg" : "text-brand-fg",
       )}
     >
       {children}
@@ -70,13 +70,13 @@ export function SectionHeading({
       <Heading
         className={cn(
           "mt-3 text-3xl font-semibold tracking-tight sm:text-4xl",
-          dark && "text-white",
+          dark && "text-ink",
         )}
       >
         {title}
       </Heading>
       {lead && (
-        <p className={cn("mt-4 text-lg leading-relaxed", dark ? "text-slate-300" : "text-muted")}>
+        <p className={cn("mt-4 text-lg leading-relaxed", dark ? "text-muted" : "text-muted")}>
           {lead}
         </p>
       )}
@@ -86,11 +86,12 @@ export function SectionHeading({
 
 type BtnVariant = "primary" | "outline" | "white" | "ghost";
 const btnBase =
-  "inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50";
 const btnVariants: Record<BtnVariant, string> = {
-  primary: "bg-brand text-dark hover:bg-white",
+  primary:
+    "bg-brand text-dark shadow-[0_8px_24px_-10px_rgba(24,217,192,0.7)] hover:-translate-y-px hover:bg-brand-ink",
   outline: "border border-line text-ink hover:bg-bg-soft",
-  white: "bg-white text-dark hover:bg-slate-200",
+  white: "bg-ink text-bg hover:-translate-y-px hover:opacity-90",
   ghost: "text-ink hover:bg-bg-soft",
 };
 
@@ -118,7 +119,7 @@ export function buttonClass(variant: BtnVariant = "primary"): string {
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("rounded-2xl border border-line bg-bg-soft p-6", className)}>
+    <div className={cn("card card-hover rounded-2xl border border-line bg-bg-soft p-6", className)}>
       {children}
     </div>
   );

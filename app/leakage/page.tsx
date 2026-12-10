@@ -38,19 +38,19 @@ export default function LeakagePage() {
       <LeakageEstimator />
       <Section alt className="py-12 sm:py-16">
         <Container>
-          <h2 className="font-display text-2xl font-bold text-white">From estimate to result</h2>
+          <h2 className="font-display text-2xl font-bold text-ink">From estimate to result</h2>
           <div className="mt-6 grid gap-5 md:grid-cols-3">
             {next.map((n) => (
               <div key={n.name} className="rounded-2xl border border-line bg-bg p-6">
-                <p className="text-sm font-semibold text-brand">{n.role}</p>
-                <h3 className="mt-1 font-display text-lg font-bold text-white">{n.name}</h3>
+                <p className="text-sm font-semibold text-brand-fg">{n.role}</p>
+                <h3 className="mt-1 font-display text-lg font-bold text-ink">{n.name}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{n.body}</p>
                 {n.href.startsWith("/") ? (
-                  <Link href={n.href} className="mt-3 inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-brand hover:text-white">
+                  <Link href={n.href} className="mt-3 inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-brand-fg hover:text-ink">
                     {n.link} <ArrowRight className="h-4 w-4" />
                   </Link>
                 ) : (
-                  <a href={n.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-brand hover:text-white">
+                  <a href={n.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-brand-fg hover:text-ink">
                     {n.link} <ArrowRight className="h-4 w-4" />
                   </a>
                 )}
@@ -61,7 +61,7 @@ export default function LeakagePage() {
             <ButtonLink href="/contact?topic=Leakage%20review">
               Book a leakage review <ArrowRight className="h-4 w-4" />
             </ButtonLink>
-            <Link href="/ecosystem" className="py-2 text-sm font-semibold text-muted hover:text-brand">
+            <Link href="/ecosystem" className="py-2 text-sm font-semibold text-muted hover:text-brand-fg">
               See the ecosystem
             </Link>
           </div>
