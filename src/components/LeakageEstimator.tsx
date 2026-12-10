@@ -17,7 +17,7 @@ const GROUPS = { P: "Profit", C: "Cash", T: "Time" } as const;
 const days = (v: number) => `${v.toLocaleString("en-GB", { maximumFractionDigits: 1 })} days`;
 const amount = (l: LeakDef, v: number) => (l.group === "T" ? days(v) : formatK(v));
 const ring = "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand";
-const btn = cn("min-h-9 rounded-lg border border-slate-600 px-3 text-xs font-semibold text-white hover:border-brand", ring);
+const btn = cn("min-h-9 rounded-lg border border-faint/60 px-3 text-xs font-semibold text-ink hover:border-brand", ring);
 /** The AIStrategise scorecard, which reads an estimate from the fragment and keeps it only if the visitor ticks a box. */
 const SCORECARD = "https://app.aistrategise.com/scorecard?src=imperium-leakage";
 
@@ -49,10 +49,10 @@ function Figure({ id, label, kind, value, onChange }: { id: string; label: strin
             setDraft(null);
             setProblem(null);
           }}
-          className={cn("h-8 w-24 shrink-0 rounded-md border bg-bg px-2 text-right text-base tabular-nums text-white sm:text-sm", ring, bad ? "border-amber-400" : "border-slate-600")}
+          className={cn("h-8 w-24 shrink-0 rounded-md border bg-bg px-2 text-right text-base tabular-nums text-ink sm:text-sm", ring, bad ? "border-warn-fg" : "border-faint/60")}
         />
       </div>
-      {bad && <p id={`${id}-e`} className="text-right text-xs text-amber-300">{message}</p>}
+      {bad && <p id={`${id}-e`} className="text-right text-xs text-warn-fg">{message}</p>}
     </div>
   );
 }
@@ -72,28 +72,28 @@ function Waterfall({ rows, onOpen }: { rows: Row[]; onOpen: (id: LeakId) => void
       {rows.map((r, i) => {
         const inner = (
           <>
-            <span className={cn("flex items-center gap-1 text-left text-xs sm:text-sm", r.total ? "font-bold text-white" : "text-muted")}>
+            <span className={cn("flex items-center gap-1 text-left text-xs sm:text-sm", r.total ? "font-bold text-ink" : "text-muted")}>
               {r.label}
-              {r.leak && <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-brand" />}
+              {r.leak && <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-brand-fg" />}
             </span>
             <span aria-hidden="true" className="relative block h-4">
               {r.value !== null && (
                 <span
-                  className={cn("absolute inset-y-0 min-w-[2px] rounded-[3px]", r.total ? "bg-white" : r.value < 0 ? "bg-[#d08a3c]" : "bg-[#12988a]")}
+                  className={cn("absolute inset-y-0 min-w-[2px] rounded-[3px]", r.total ? "bg-ink" : r.value < 0 ? "bg-[#d08a3c]" : "bg-[#12988a]")}
                   style={{ left: `${(spans[i].lo / max) * 100}%`, width: `${((spans[i].hi - spans[i].lo) / max) * 100}%` }}
                 />
               )}
             </span>
-            <span className={cn("text-right text-xs tabular-nums sm:text-sm", r.value === null ? "text-slate-400" : "font-semibold text-white")}>
+            <span className={cn("text-right text-xs tabular-nums sm:text-sm", r.value === null ? "text-faint" : "font-semibold text-ink")}>
               {r.value === null ? "Not available" : formatK(r.value)}
             </span>
           </>
         );
         const grid = "grid w-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_5.2rem] items-center gap-2 rounded-md px-1 py-1 sm:grid-cols-[11.5rem_minmax(0,1fr)_6.5rem]";
         return (
-          <li key={r.key} className={r.total ? "mt-1 border-t border-slate-600 pt-1" : undefined}>
+          <li key={r.key} className={r.total ? "mt-1 border-t border-faint/60 pt-1" : undefined}>
             {r.leak ? (
-              <button type="button" className={cn(grid, "hover:bg-white/5", ring)} data-leak={r.leak} onClick={() => onOpen(r.leak!)}>
+              <button type="button" className={cn(grid, "hover:bg-ink/5", ring)} data-leak={r.leak} onClick={() => onOpen(r.leak!)}>
                 {inner}
               </button>
             ) : (
@@ -203,15 +203,15 @@ export function LeakageEstimator() {
     // ph-no-capture: the visitor's figures never reach analytics or a session recording.
     <section className="ph-no-capture bg-deep" data-ph-block>
       <div className="mx-auto w-full px-5 sm:px-8 lg:px-12 2xl:px-20 py-3">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-white">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
           Leakage <span className="text-gradient">estimator</span>
         </h1>
-        <p className="mt-1 text-sm text-slate-300">
-          Where profit, cash and time may be leaking. <strong className="text-white">All amounts in GBP, k = thousands.</strong> Your figures stay in your browser unless you choose to email yourself the estimate.
+        <p className="mt-1 text-sm text-muted">
+          Where profit, cash and time may be leaking. <strong className="text-ink">All amounts in GBP, k = thousands.</strong> Your figures stay in your browser unless you choose to email yourself the estimate.
         </p>
 
         <div className="mt-3 grid gap-4 lg:grid-cols-[19.5rem_minmax(0,1fr)]">
-          <div className="rounded-2xl border border-slate-700 bg-bg-soft p-4">
+          <div className="rounded-2xl border border-line bg-bg-soft p-4">
             <div className="flex flex-wrap gap-2" data-no-print role="group" aria-label="Start from an example">
               {presets.map((x) => (
                 <button key={x.id} type="button" className={btn} aria-pressed={example === x.id} onClick={() => replace(x.inputs, x.id, x.packs)}>
@@ -227,13 +227,13 @@ export function LeakageEstimator() {
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-xs text-slate-300">
+            <p className="mt-2 text-xs text-muted">
               {example ? "Example loaded: started from invented figures." : "Your estimates. Type 60m, 60,000k or 60,000,000."}
             </p>
             {packs.length > 1 && (
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Figures to show">
                 {(["core", ...PACKS.map((x) => x.id).filter((x) => packs.includes(x))] as Pack[]).map((x) => (
-                  <button key={x} type="button" aria-pressed={tab === x} className={cn(btn, tab === x && "border-white bg-white text-dark")} onClick={() => setTab(x)}>
+                  <button key={x} type="button" aria-pressed={tab === x} className={cn(btn, tab === x && "border-ink bg-ink text-bg")} onClick={() => setTab(x)}>
                     {x === "core" ? "Every business" : PACKS.find((y) => y.id === x)!.label}
                   </button>
                 ))}
@@ -245,19 +245,19 @@ export function LeakageEstimator() {
           <div className="min-w-0">
             <dl className="grid grid-cols-2 gap-2 xl:grid-cols-4" data-tiles aria-live="polite">
               {tiles.map((x) => (
-                <div key={x.k} className={cn("rounded-xl border p-3", "main" in x ? "border-brand bg-[#0d4f49]" : "border-slate-700 bg-bg-soft")}>
-                  <dt className="text-xs text-slate-200">{x.name}</dt>
-                  <dd className="mt-0.5 font-display text-xl font-bold text-white">{t[x.k] === null ? "Not available" : x.f(t[x.k]!)}</dd>
-                  <dd className="text-xs text-slate-300">{range(x.k, x.f) || "Add figures to see it"}</dd>
+                <div key={x.k} className={cn("rounded-xl border p-3", "main" in x ? "border-brand bg-[#0d4f49]" : "border-line bg-bg-soft")}>
+                  <dt className="text-xs text-muted">{x.name}</dt>
+                  <dd className="mt-0.5 font-display text-xl font-bold text-ink">{t[x.k] === null ? "Not available" : x.f(t[x.k]!)}</dd>
+                  <dd className="text-xs text-muted">{range(x.k, x.f) || "Add figures to see it"}</dd>
                 </div>
               ))}
             </dl>
 
             {t.benefit !== null && <NextSteps all={all} inputs={inputs} shares={shares} packs={packs} sel={sel} />}
 
-            <div className="mt-3 rounded-2xl border border-slate-700 bg-bg-soft px-4 py-3">
+            <div className="mt-3 rounded-2xl border border-line bg-bg-soft px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 ref={heading} tabIndex={-1} className="mr-auto scroll-mt-32 font-display text-base font-bold text-white focus:outline-none">
+                <h2 ref={heading} tabIndex={-1} className="mr-auto scroll-mt-32 font-display text-base font-bold text-ink focus:outline-none">
                   {leak ? leak.name : "Annual benefit"}
                 </h2>
                 {leak && (
@@ -292,9 +292,9 @@ export function LeakageEstimator() {
               )}
 
               {leak ? (
-                <div className="mt-3 grid gap-3 border-t border-slate-700 pt-3 sm:grid-cols-2">
+                <div className="mt-3 grid gap-3 border-t border-line pt-3 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs font-semibold text-slate-300">Assumptions, {CASES[sel].toLowerCase()} case. Change them to suit you.</p>
+                    <p className="text-xs font-semibold text-muted">Assumptions, {CASES[sel].toLowerCase()} case. Change them to suit you.</p>
                     <div className="mt-2 flex flex-col gap-1">
                       {leak.shares.map((s) => (
                         <Figure
@@ -317,17 +317,17 @@ export function LeakageEstimator() {
                   </div>
                   <div className="text-sm text-muted">
                     <p>
-                      <strong className="text-white">{GROUPS[leak.group]}: </strong>
+                      <strong className="text-ink">{GROUPS[leak.group]}: </strong>
                       {base(leak.id, inputs) === null || size(leak.id, inputs, shares, sel) === null
                         ? "not available"
                         : `${amount(leak, size(leak.id, inputs, shares, sel)!)} of ${amount(leak, base(leak.id, inputs)!)}`}
                       {leak.group === "C" ? ". The cash is released once; its funding cost counts each year." : leak.group === "T" ? " a year." : "."}
                     </p>
-                    <p className="mt-2"><strong className="text-white">Do: </strong>{leak.action}</p>
+                    <p className="mt-2"><strong className="text-ink">Do: </strong>{leak.action}</p>
                   </div>
                 </div>
               ) : (
-                <p className="mt-2 text-xs text-slate-300">
+                <p className="mt-2 text-xs text-muted">
                   {started && t.missing.length > 0 && <>Not in the benefit yet: {t.missing.join(", ")}. </>}
                   Every leak opens to its lowest level. Cash is shown separately: only its funding cost counts. An estimate, so check it before relying on it.
                 </p>
@@ -396,12 +396,12 @@ function NextSteps({ all, inputs, shares, packs, sel }: { all: Totals[]; inputs:
     }
   }
 
-  const field = cn("h-9 w-full rounded-md border border-slate-600 bg-bg px-2 text-base text-white sm:text-sm", ring);
+  const field = cn("h-9 w-full rounded-md border border-faint/60 bg-bg px-2 text-base text-ink sm:text-sm", ring);
   return (
     <div className="mt-3 rounded-2xl border border-brand/60 bg-bg-soft px-4 py-3" data-no-print>
       <div className="flex flex-wrap items-center gap-3">
-        <p className="mr-auto text-sm text-slate-200">
-          {likely === null ? "Check these figures against your records." : <>A likely <strong className="text-white">{formatK(likely)}</strong> a year. Check it against your records with us.</>}
+        <p className="mr-auto text-sm text-muted">
+          {likely === null ? "Check these figures against your records." : <>A likely <strong className="text-ink">{formatK(likely)}</strong> a year. Check it against your records with us.</>}
         </p>
         <Link
           href="/contact?topic=Leakage%20review"
@@ -429,11 +429,11 @@ function NextSteps({ all, inputs, shares, packs, sel }: { all: Totals[]; inputs:
           Take it to the AI scorecard <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
         </a>
       </div>
-      <p className="mt-2 text-xs text-slate-300">
+      <p className="mt-2 text-xs text-muted">
         The free AIStrategise scorecard shows where AI could help. Your figures go with the link but stay in your browser: AIStrategise sees them only if you choose to add them to your scorecard.
       </p>
       {mail === "sent" ? (
-        <p className="mt-2 text-sm text-slate-200" role="status">Sent. Check your inbox; we may reply once about it.</p>
+        <p className="mt-2 text-sm text-muted" role="status">Sent. Check your inbox; we may reply once about it.</p>
       ) : mail !== "closed" ? (
         <form onSubmit={send} noValidate className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
@@ -446,10 +446,10 @@ function NextSteps({ all, inputs, shares, packs, sel }: { all: Totals[]; inputs:
             <input id="lk-email" name="email" type="email" required autoComplete="email" className={field} />
           </div>
           <button type="submit" disabled={mail === "sending"} className={cn(btn, "h-9 border-brand")}>{mail === "sending" ? "Sending" : "Send"}</button>
-          <p className="text-xs text-slate-300 sm:col-span-3">
+          <p className="text-xs text-muted sm:col-span-3">
             We send the headline figures and the names of your biggest leaks, never the figures you typed. We keep your name, email and those figures to reply, as our privacy notice says.
           </p>
-          {mail === "error" && <p className="text-xs text-amber-300 sm:col-span-3" role="alert">{error}</p>}
+          {mail === "error" && <p className="text-xs text-warn-fg sm:col-span-3" role="alert">{error}</p>}
         </form>
       ) : null}
     </div>
