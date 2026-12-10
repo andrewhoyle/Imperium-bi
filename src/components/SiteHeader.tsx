@@ -43,7 +43,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur">
-      <div ref={wrap} className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+      <div ref={wrap} className="relative mx-auto flex w-full items-center justify-between px-5 sm:px-8 lg:px-12 2xl:px-20 py-4">
         <Link href="/" aria-label="Imperium BI home" className="flex items-center gap-2.5">
           <Image src="/logo.png" alt="" width={94} height={64} loading="eager" className="h-14 w-auto sm:h-16" />
           <Wordmark />
@@ -70,11 +70,11 @@ export function SiteHeader() {
           id="site-menu"
           aria-label="Site"
           className={cn(
-            "absolute inset-x-0 top-full border-b border-line bg-bg lg:left-auto lg:right-8 lg:mt-2 lg:w-[44rem] lg:rounded-xl lg:border lg:shadow-2xl",
+            "absolute inset-x-0 top-full border-b border-line bg-bg lg:left-auto lg:right-12 2xl:right-20 lg:mt-2 lg:w-[44rem] lg:rounded-xl lg:border lg:shadow-2xl",
             open ? "block" : "hidden",
           )}
         >
-          <div className="grid gap-6 px-5 py-5 sm:grid-cols-2 lg:grid-cols-4 lg:p-6">
+          <div className="grid gap-6 px-5 py-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:p-6">
             {navSections.map((s) => (
               <div key={s.title}>
                 <p className="font-display text-[0.65rem] uppercase tracking-[0.18em] text-brand">{s.title}</p>

@@ -25,7 +25,7 @@ export default function HomePage() {
           <p className="font-display text-lg font-semibold uppercase tracking-[0.16em] text-brand sm:text-2xl">
             {site.hero.eyebrow}
           </p>
-          <h1 className="mt-5 max-w-3xl font-display text-5xl font-extrabold leading-[1.03] tracking-tight text-white sm:text-7xl">
+          <h1 className="mt-5 max-w-5xl font-display text-5xl font-extrabold leading-[1.03] tracking-tight text-white sm:text-7xl">
             {site.hero.titleLead} <span className="text-gradient">{site.hero.titleAccent}</span>.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{site.hero.lead}</p>

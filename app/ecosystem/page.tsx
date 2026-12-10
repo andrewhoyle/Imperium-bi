@@ -44,7 +44,7 @@ export default function EcosystemPage() {
         <div className="hero-grid" aria-hidden="true" />
         <Container className="relative z-10 py-20 sm:py-24">
           <p className="font-display text-[0.62rem] uppercase tracking-[0.4em] text-brand">Ecosystem</p>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-6xl">
+          <h1 className="mt-4 max-w-5xl font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-6xl">
             The Imperium <span className="text-gradient">ecosystem</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">
