@@ -19,7 +19,7 @@ export default function FractionalPage() {
         <div className="hero-grid" aria-hidden="true" />
         <Container className="relative z-10 py-20 sm:py-28">
           <p className="font-display text-[0.62rem] uppercase tracking-[0.4em] text-brand">Fractional</p>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-6xl">
+          <h1 className="mt-4 max-w-5xl font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-6xl">
             I learn your business — then <span className="text-gradient">automate</span> it.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">
@@ -58,7 +58,7 @@ export default function FractionalPage() {
       <Section alt>
         <Container>
           <SectionHeading eyebrow="How it works" title="Simple, flexible, no lock-in." center />
-          <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-5 sm:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
             {fractionalHow.map((h) => (
               <div key={h.title} className="rounded-2xl border border-line bg-bg-soft p-6">
                 <h3 className="font-display font-semibold text-white">{h.title}</h3>
@@ -101,7 +101,7 @@ export default function FractionalPage() {
       <Section dark className="!bg-deep">
         <Container>
           <SectionHeading eyebrow="The method" title="How an engagement runs." center dark />
-          <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {process.map((p) => (
               <div key={p.n} className="rounded-2xl border border-white/10 bg-white/5 p-5">
                 <span className="font-display text-2xl font-extrabold text-brand opacity-60">{p.n}</span>

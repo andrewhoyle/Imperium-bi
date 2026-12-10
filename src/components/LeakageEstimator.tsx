@@ -202,7 +202,7 @@ export function LeakageEstimator() {
   return (
     // ph-no-capture: the visitor's figures never reach analytics or a session recording.
     <section className="ph-no-capture bg-deep" data-ph-block>
-      <div className="mx-auto w-full max-w-6xl px-5 py-3 sm:px-8">
+      <div className="mx-auto w-full px-5 sm:px-8 lg:px-12 2xl:px-20 py-3">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-white">
           Leakage <span className="text-gradient">estimator</span>
         </h1>

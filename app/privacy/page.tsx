@@ -108,11 +108,11 @@ const sections: { h: string; body: React.ReactNode }[] = [
 export default function PrivacyPage() {
   return (
     <Section>
-      <Container className="max-w-3xl">
+      <Container>
         <p className="font-display text-[0.58rem] uppercase tracking-[0.4em] text-brand">Legal</p>
         <h1 className="mt-3 font-display text-4xl font-semibold text-white">Privacy Notice</h1>
         <p className="mt-2 text-sm text-faint">{site.legalName} · Last updated: 8 November 2026</p>
-        <div className="mt-8 space-y-6 leading-relaxed text-muted">
+        <div className="mt-8 max-w-4xl space-y-6 leading-relaxed text-muted">
           {sections.map((s) => (
             <section key={s.h}>
               <h2 className="font-display text-lg font-semibold text-white">{s.h}</h2>

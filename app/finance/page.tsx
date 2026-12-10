@@ -87,7 +87,7 @@ export default function FinancePage() {
       <Section alt>
         <Container>
           <SectionHeading eyebrow="How we deliver" title="Four steps, no six-month audit." center />
-          <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {process.map((p) => (
               <div key={p.n} className="flex flex-col gap-3 bg-bg-soft p-6">
                 <span className="font-display text-2xl font-extrabold text-brand opacity-50">
