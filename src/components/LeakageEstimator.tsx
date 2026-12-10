@@ -6,9 +6,9 @@ import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { cn } from "@/src/lib/cn";
 import { track } from "@/src/lib/analytics";
 import {
-  activeLeaks, base, benefit, defaultShares, exampleInputs, formatInput, formatK, inputDefs, leaks,
+  activeLeaks, base, benefit, defaultShares, formatInput, formatK, inputDefs, leaks, PACKS, presets,
   parseFigure, shareOrderProblem, size, steps, totals,
-  type Case, type InputDef, type InputId, type Inputs, type Kind, type LeakDef, type LeakId, type ShareCases, type ShareId, type Shares,
+  type Case, type InputDef, type InputId, type Inputs, type Kind, type LeakDef, type LeakId, type Pack, type ShareCases, type ShareId, type Shares,
 } from "@/src/lib/leakage";
 import { decodeEstimate, encodeEstimate } from "@/src/lib/leakage-share";
 
@@ -109,9 +109,9 @@ function Waterfall({ rows, onOpen }: { rows: Row[]; onOpen: (id: LeakId) => void
 export function LeakageEstimator() {
   const [inputs, setInputs] = useState<Inputs>({});
   const [shares, setShares] = useState<Shares>(defaultShares);
-  const [tab, setTab] = useState<"general" | "construction">("general");
-  const [construction, setConstruction] = useState(false);
-  const [example, setExample] = useState(false);
+  const [tab, setTab] = useState<Pack>("core");
+  const [packs, setPacks] = useState<Pack[]>(["core"]);
+  const [example, setExample] = useState<string | null>(null);
   const [sel, setCase] = useState<Case>(1);
   const [open, setOpen] = useState<LeakId | null>(null);
   const [version, setVersion] = useState(0); // remounts the boxes when figures are replaced
@@ -124,8 +124,8 @@ export function LeakageEstimator() {
     if (!e) return;
     setInputs(e.inputs);
     setShares(e.shares);
-    setConstruction(e.construction);
-    setTab(e.construction ? "construction" : "general");
+    setPacks(e.packs);
+    setTab("core");
     setCase(e.sel);
     setVersion((n) => n + 1);
     track("leakage_link_opened");
@@ -138,9 +138,9 @@ export function LeakageEstimator() {
     heading.current?.scrollIntoView({ block: "nearest" });
   }, [open]);
 
-  const all = ([0, 1, 2] as Case[]).map((c) => totals(inputs, shares, c, construction));
+  const all = ([0, 1, 2] as Case[]).map((c) => totals(inputs, shares, c, packs));
   const t = all[sel];
-  const list = activeLeaks(construction);
+  const list = activeLeaks(packs);
   const started = Object.values(inputs).some((v) => v != null);
   const leak = open ? leaks.find((l) => l.id === open)! : null;
 
@@ -151,19 +151,24 @@ export function LeakageEstimator() {
     }
     setInputs((d) => ({ ...d, [id]: v }));
   };
-  const replace = (d: Inputs, ex: boolean) => {
-    if (ex) track("leakage_example_loaded");
+  const replace = (d: Inputs, ex: string | null, p?: Pack[]) => {
+    if (ex) track("leakage_example_loaded", { preset: ex });
     setInputs(d);
     setShares(defaultShares);
     setExample(ex);
+    if (p) {
+      setPacks(p);
+      setTab("core");
+    }
     setOpen(null);
     setVersion((n) => n + 1);
   };
-  const toggle = () => {
-    track("leakage_construction", { on: !construction });
-    setConstruction(!construction);
-    setTab(construction ? "general" : "construction");
-    setOpen((o) => (o && leaks.find((l) => l.id === o)!.construction ? null : o));
+  const toggle = (p: Pack) => {
+    const on = !packs.includes(p);
+    track("leakage_pack", { pack: p, on });
+    setPacks((old) => (on ? [...old, p] : old.filter((x) => x !== p)));
+    setTab(on ? p : "core");
+    if (!on) setOpen((o) => (o && leaks.find((l) => l.id === o)!.pack === p ? null : o));
   };
   const go = (id: LeakId | null) => {
     if (id) track("leakage_leak_opened", { leak: id });
@@ -207,24 +212,34 @@ export function LeakageEstimator() {
 
         <div className="mt-3 grid gap-4 lg:grid-cols-[19.5rem_minmax(0,1fr)]">
           <div className="rounded-2xl border border-slate-700 bg-bg-soft p-4">
-            <div className="flex flex-wrap gap-2" data-no-print>
-              <button type="button" className={btn} onClick={() => replace(exampleInputs, true)}>Show an example</button>
-              <button type="button" className={btn} onClick={() => replace({}, false)}>Clear</button>
-              <button type="button" className={cn(btn, construction && "border-brand bg-brand text-dark")} aria-pressed={construction} onClick={toggle}>Construction</button>
+            <div className="flex flex-wrap gap-2" data-no-print role="group" aria-label="Start from an example">
+              {presets.map((x) => (
+                <button key={x.id} type="button" className={btn} aria-pressed={example === x.id} onClick={() => replace(x.inputs, x.id, x.packs)}>
+                  {x.label}
+                </button>
+              ))}
+              <button type="button" className={btn} onClick={() => replace({}, null, ["core"])}>Clear</button>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2" data-no-print role="group" aria-label="Leaks for your kind of business">
+              {PACKS.map((x) => (
+                <button key={x.id} type="button" className={cn(btn, packs.includes(x.id) && "border-brand bg-brand text-dark")} aria-pressed={packs.includes(x.id)} onClick={() => toggle(x.id)}>
+                  {x.label}
+                </button>
+              ))}
             </div>
             <p className="mt-2 text-xs text-slate-300">
               {example ? "Example loaded: started from invented figures." : "Your estimates. Type 60m, 60,000k or 60,000,000."}
             </p>
-            {construction && (
-              <div className="mt-2 flex gap-2" role="group" aria-label="Figures to show">
-                {(["general", "construction"] as const).map((x) => (
+            {packs.length > 1 && (
+              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Figures to show">
+                {(["core", ...PACKS.map((x) => x.id).filter((x) => packs.includes(x))] as Pack[]).map((x) => (
                   <button key={x} type="button" aria-pressed={tab === x} className={cn(btn, tab === x && "border-white bg-white text-dark")} onClick={() => setTab(x)}>
-                    {x === "general" ? "General figures" : "Construction figures"}
+                    {x === "core" ? "Every business" : PACKS.find((y) => y.id === x)!.label}
                   </button>
                 ))}
               </div>
             )}
-            <div className="mt-2 flex flex-col gap-1">{boxes(inputDefs.filter((d) => Boolean(d.construction) === (construction && tab === "construction")))}</div>
+            <div className="mt-2 flex flex-col gap-1">{boxes(inputDefs.filter((d) => d.pack === (packs.includes(tab) ? tab : "core")))}</div>
           </div>
 
           <div className="min-w-0">
@@ -238,7 +253,7 @@ export function LeakageEstimator() {
               ))}
             </dl>
 
-            {t.benefit !== null && <NextSteps all={all} inputs={inputs} shares={shares} construction={construction} sel={sel} />}
+            {t.benefit !== null && <NextSteps all={all} inputs={inputs} shares={shares} packs={packs} sel={sel} />}
 
             <div className="mt-3 rounded-2xl border border-slate-700 bg-bg-soft px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -331,13 +346,13 @@ type Totals = ReturnType<typeof totals>;
  * What to do with the estimate: check it on a call, keep it as a link or a PDF, or have it emailed. Only
  * the email sends anything, and only the headline figures and the names of the biggest leaks.
  */
-function NextSteps({ all, inputs, shares, construction, sel }: { all: Totals[]; inputs: Inputs; shares: Shares; construction: boolean; sel: Case }) {
+function NextSteps({ all, inputs, shares, packs, sel }: { all: Totals[]; inputs: Inputs; shares: Shares; packs: Pack[]; sel: Case }) {
   const [copied, setCopied] = useState(false);
   const [mail, setMail] = useState<"closed" | "open" | "sending" | "sent" | "error">("closed");
   const [error, setError] = useState("");
   const opened = useRef(Date.now());
   const likely = all[1].benefit;
-  const top = activeLeaks(construction)
+  const top = activeLeaks(packs)
     .map((l) => ({ id: l.id, v: benefit(l.id, inputs, shares, 1) }))
     .filter((x): x is { id: LeakId; v: number } => x.v !== null && x.v > 0)
     .sort((a, b) => b.v - a.v)
@@ -345,7 +360,7 @@ function NextSteps({ all, inputs, shares, construction, sel }: { all: Totals[]; 
     .map((x) => x.id);
 
   const link = () => {
-    const url = `${window.location.origin}${window.location.pathname}#${encodeEstimate({ inputs, shares, construction, sel })}`;
+    const url = `${window.location.origin}${window.location.pathname}#${encodeEstimate({ inputs, shares, packs, sel })}`;
     window.history.replaceState(null, "", url);
     void navigator.clipboard?.writeText(url).then(() => setCopied(true), () => setCopied(false));
     track("leakage_link_copied");
@@ -368,7 +383,7 @@ function NextSteps({ all, inputs, shares, construction, sel }: { all: Totals[]; 
           email: data.get("email"),
           website: data.get("website"),
           elapsed: Date.now() - opened.current,
-          estimate: { benefit: pick("benefit"), P: pick("P"), C: pick("C"), T: pick("T"), top, construction },
+          estimate: { benefit: pick("benefit"), P: pick("P"), C: pick("C"), T: pick("T"), top, packs },
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -406,7 +421,7 @@ function NextSteps({ all, inputs, shares, construction, sel }: { all: Totals[]; 
           href={SCORECARD}
           onClick={(e) => {
             // Built on click so the link carries the figures as they are now, in the fragment only.
-            e.currentTarget.href = `${SCORECARD}#${encodeEstimate({ inputs, shares, construction, sel })}`;
+            e.currentTarget.href = `${SCORECARD}#${encodeEstimate({ inputs, shares, packs, sel })}`;
             track("leakage_cta", { to: "scorecard" });
           }}
           className={cn(btn, "inline-flex items-center gap-1")}
