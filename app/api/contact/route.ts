@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { resendSend, redis, notifyChat, esc } from "@/src/lib/server";
 import { estimateLines, readEmailedEstimate } from "@/src/lib/leakage-email";
+import { campaignLine, readCampaign } from "@/src/lib/campaign";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +22,9 @@ export async function POST(req: Request) {
     const date = oneLine(body.date, 40);
     const time = oneLine(body.time, 40);
     const message = clip(body.message, 5000);
+    // Optional: the visit's campaign tags. Unreadable ones are dropped, never an error.
+    const campaign = readCampaign(body.campaign);
+    const campaignText = campaignLine(campaign);
 
     if (website) return NextResponse.json({ ok: true });
     if (typeof elapsed === "number" && elapsed >= 0 && elapsed < 1500) {
@@ -108,12 +112,19 @@ export async function POST(req: Request) {
           to: TO,
           replyTo: email,
           subject: `Leakage estimate: ${name}`,
-          text: [`${name} (${email}) emailed themselves an estimate.`, "", ...lines].join("\n"),
-          html: `<p>${esc(name)} (${esc(email)}) emailed themselves an estimate.</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`,
+          text: [
+            `${name} (${email}) emailed themselves an estimate.`,
+            "",
+            ...lines,
+            ...(campaignText ? ["", `Campaign: ${campaignText}`] : []),
+          ].join("\n"),
+          html:
+            `<p>${esc(name)} (${esc(email)}) emailed themselves an estimate.</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` +
+            (campaignText ? `<p>Campaign: ${esc(campaignText)}</p>` : ""),
         }),
         notifyChat(`📉 Leakage estimate emailed to ${name} (${email})\n${lines[1]}`),
         (async () => {
-          const len = await redis(["RPUSH", "leads", JSON.stringify({ t: stamp, type: "leakage", name, email, estimate: lines })]);
+          const len = await redis(["RPUSH", "leads", JSON.stringify({ t: stamp, type: "leakage", name, email, estimate: lines, ...(campaign ? { campaign } : {}) })]);
           if (typeof len === "number" && len > 1000) await redis(["LTRIM", "leads", -1000, -1]);
         })(),
       ]);
@@ -128,6 +139,7 @@ export async function POST(req: Request) {
         isBooking ? ["Preferred date", date] : null,
         isBooking ? ["Preferred time", time] : null,
         ["Message", message],
+        campaignText ? ["Campaign", campaignText] : null,
       ].filter(Boolean) as [string, string][]
     ).map(([k, v]) => [k, v || "—"]);
 
@@ -174,6 +186,7 @@ export async function POST(req: Request) {
           date,
           time,
           message,
+          ...(campaign ? { campaign } : {}),
         });
         const len = await redis(["RPUSH", "leads", record]);
         if (typeof len === "number" && len > 1000) await redis(["LTRIM", "leads", -1000, -1]);

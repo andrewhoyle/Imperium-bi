@@ -27,7 +27,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
   },
   {
     h: "2. When you contact us (inbound)",
-    body: "If you submit an enquiry or booking form, we process the details you give us (name, email, message) to respond to and manage your enquiry — legal basis: our legitimate interest in answering you, and steps toward a contract. These are handled via our email and hosting providers and reach our inbox; we do not sell them. If you ask the leakage estimator to email you your estimate, we process your name, email and the headline figures it sends (never the figures you typed) on the same basis, to send it and reply once. If you take your estimate to the AIStrategise scorecard, the figures travel in the part of the link after the # sign, which browsers never send to a server; AIStrategise receives them only if you tick the box there to add them to your scorecard.",
+    body: "If you submit an enquiry or booking form, we process the details you give us (name, email, message) to respond to and manage your enquiry — legal basis: our legitimate interest in answering you, and steps toward a contract. These are handled via our email and hosting providers and reach our inbox; we do not sell them. If you ask the leakage estimator to email you your estimate, we process your name, email and the headline figures it sends (never the figures you typed) on the same basis, to send it and reply once. If you arrived from a link with campaign tags (see section 7), the form also sends those tags, so we know which campaign brought the enquiry; they say nothing about you. If you take your estimate to the AIStrategise scorecard, the figures travel in the part of the link after the # sign, which browsers never send to a server; AIStrategise receives them only if you tick the box there to add them to your scorecard.",
   },
   {
     h: "3. Business-development outreach (outbound)",
@@ -71,15 +71,17 @@ const sections: { h: string; body: React.ReactNode }[] = [
         <p className="mt-2">
           <strong className="text-ink">Anonymous counting, without cookies.</strong> By default we
           count the pages viewed, clicks (never what you type) and browser and device type, to
-          understand and improve the site. We send page addresses without any fragment or query
-          string other than campaign tags (the utm_ parameters in links from emails and adverts),
-          and remove email addresses from what is clicked. Nothing is stored on or read from your
+          understand and improve the site. We send page addresses without their query string, other
+          than campaign tags (the utm_ parameters in links from emails and adverts), or any part
+          after the # sign that holds data, and remove email addresses and phone numbers from what
+          is sent. Nothing is stored on or read from your
           device for this, no identifier is kept for you and we cannot link visits to a person; your
           IP address and browser details are used only briefly to produce aggregate counts. Legal
           basis: our legitimate interests in understanding and improving the service. You can object
           at any time under &ldquo;Cookie settings&rdquo; in the footer by choosing
           &ldquo;Don&apos;t count my visits at all&rdquo;; we then send nothing and remember only
-          that choice, in your browser&apos;s local storage.
+          that choice, in your browser&apos;s local storage. If your browser sends a Global Privacy
+          Control signal and you have not made a choice here, we treat it the same way.
         </p>
         <p className="mt-2">
           <strong className="text-ink">
@@ -88,10 +90,21 @@ const sections: { h: string; body: React.ReactNode }[] = [
           If you choose &ldquo;Accept&rdquo;, PostHog also keeps an identifier in your
           browser&apos;s local storage so it can recognise your device across visits and show us how
           individual visitors use the site, and may record your session with all text, images and
-          inputs masked, so we see how pages are used but not what is on your screen. Legal basis:
+          inputs masked, so we see how pages are used but not what is on your screen.
+          &ldquo;Accept without recording&rdquo; does the same but never records your session. Legal basis:
           your consent, which you can withdraw at any time under &ldquo;Cookie settings&rdquo;;
           withdrawing stops the recording, removes what PostHog stored and returns you to anonymous
           counting.
+        </p>
+        <p className="mt-2">
+          <strong className="text-ink">Campaign tags.</strong> If you arrive from a link with
+          campaign tags (utm_ parameters, or the reference code our own short links add), we note
+          them for your visit and add them to links you follow to other pages here, to our booking
+          page and to the AIStrategise scorecard, so the campaign that brought you can be credited.
+          Unless you accept, they are held only in the open page and travel in the links themselves:
+          nothing is stored on your device. If you accept, they are also kept in your browser&apos;s
+          session storage until you close the tab. If you choose &ldquo;Don&apos;t count my visits
+          at all&rdquo;, they are not used.
         </p>
         <p className="mt-2">
           PostHog analytics data is kept for 12 months and then deleted. IP addresses are discarded,
@@ -112,7 +125,7 @@ export default function PrivacyPage() {
       <Container>
         <p className="font-display text-[0.58rem] uppercase tracking-[0.4em] text-brand-fg">Legal</p>
         <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Privacy Notice</h1>
-        <p className="mt-2 text-sm text-faint">{site.legalName} · Last updated: 8 November 2026</p>
+        <p className="mt-2 text-sm text-faint">{site.legalName} · Last updated: 11 December 2026</p>
         <div className="mt-10">
           <Tabs
             label="Sections"

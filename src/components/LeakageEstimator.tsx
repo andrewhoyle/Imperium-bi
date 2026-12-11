@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { cn } from "@/src/lib/cn";
-import { track } from "@/src/lib/analytics";
+import { track, visitCampaign } from "@/src/lib/analytics";
+import { withCampaign } from "@/src/lib/attribution";
 import {
   activeLeaks, base, benefit, defaultShares, formatInput, formatK, inputDefs, leaks, PACKS, presets,
   parseFigure, shareOrderProblem, size, steps, totals,
@@ -383,6 +384,7 @@ function NextSteps({ all, inputs, shares, packs, sel }: { all: Totals[]; inputs:
           email: data.get("email"),
           website: data.get("website"),
           elapsed: Date.now() - opened.current,
+          campaign: visitCampaign(),
           estimate: { benefit: pick("benefit"), P: pick("P"), C: pick("C"), T: pick("T"), top, packs },
         }),
       });
@@ -420,8 +422,9 @@ function NextSteps({ all, inputs, shares, packs, sel }: { all: Totals[]; inputs:
         <a
           href={SCORECARD}
           onClick={(e) => {
-            // Built on click so the link carries the figures as they are now, in the fragment only.
-            e.currentTarget.href = `${SCORECARD}#${encodeEstimate({ inputs, shares, packs, sel })}`;
+            // Built on click so the link carries the figures as they are now, in the fragment only,
+            // and the visit's campaign tags (utm_*, sref) beside src.
+            e.currentTarget.href = withCampaign(`${SCORECARD}#${encodeEstimate({ inputs, shares, packs, sel })}`);
             track("leakage_cta", { to: "scorecard" });
           }}
           className={cn(btn, "inline-flex items-center gap-1")}

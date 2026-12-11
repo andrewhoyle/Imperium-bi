@@ -7,6 +7,7 @@ import { Tabs } from "@/src/components/Tabs";
 import { Tilt } from "@/src/components/Tilt";
 import { CloseFlow } from "@/src/components/CloseFlow";
 import { site, stats, clients, banking, advantages, howToBook, platforms, aiSite, folioNamesProfile } from "@/src/content/site";
+import { bookingHref } from "@/src/lib/booking";
 
 export default function HomePage() {
   return (
@@ -37,7 +38,7 @@ export default function HomePage() {
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{site.hero.lead}</p>
           <p className="mt-4 max-w-2xl text-base font-medium text-muted">{site.hero.sub}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/contact" variant="primary">
+            <ButtonLink href={bookingHref("home-hero")} variant="primary">
               Book a call <ArrowRight className="h-4 w-4" />
             </ButtonLink>
             <ButtonLink href="/fractional" variant="outline" className="border-ink/20 text-ink hover:bg-ink/10">
@@ -207,7 +208,7 @@ export default function HomePage() {
             ))}
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <ButtonLink href="/contact" variant="primary">
+            <ButtonLink href={bookingHref("home-how-to-book")} variant="primary">
               Book a call <ArrowRight className="h-4 w-4" />
             </ButtonLink>
             <div className="flex flex-wrap gap-2">
@@ -258,7 +259,7 @@ export default function HomePage() {
             Book a call or send a message — we&apos;ll be in touch within one business day.
           </p>
           <div className="mt-7 flex justify-center">
-            <ButtonLink href="/contact" variant="white">
+            <ButtonLink href={bookingHref("home-cta")} variant="white">
               Book a call <ArrowRight className="h-4 w-4" />
             </ButtonLink>
           </div>

@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/src/components/SiteHeader";
 import { SiteFooter } from "@/src/components/SiteFooter";
 import { CookieConsent } from "@/src/components/CookieConsent";
+import { AnalyticsProvider } from "@/src/components/AnalyticsProvider";
 import { VercelAnalytics } from "@/src/components/VercelAnalytics";
 import { site } from "@/src/content/site";
 import { themeScript } from "@/src/lib/theme";
@@ -98,6 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <VercelAnalytics />
+        <AnalyticsProvider />
         <Spotlight />
         <CookieConsent />
       </body>

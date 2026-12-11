@@ -10,6 +10,9 @@ cd "$(git rev-parse --show-toplevel)"
 
 step() { printf '\n== %s\n' "$1"; }
 
+step "vendored analytics matches the shared library"
+pnpm check:shared
+
 step "typecheck"
 pnpm typecheck
 

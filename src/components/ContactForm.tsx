@@ -5,6 +5,7 @@ import { Send, CheckCircle2 } from "lucide-react";
 import { buttonClass } from "@/src/components/ui";
 import { cn } from "@/src/lib/cn";
 import { bookingTopics } from "@/src/content/site";
+import { visitCampaign } from "@/src/lib/analytics";
 
 const field =
   "w-full rounded-xl border border-line bg-bg-soft px-4 py-3 text-sm text-ink placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-brand/40";
@@ -46,6 +47,8 @@ export function ContactForm() {
           time: data.get("time"),
           website: data.get("website"),
           elapsed: Date.now() - loaded.current,
+          // The visit's campaign tags (utm_*, sref), so the enquiry can be credited to it.
+          campaign: visitCampaign(),
         }),
       });
       const json = await res.json().catch(() => ({}));
