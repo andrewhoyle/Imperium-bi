@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Container, Section, SectionHeading, ButtonLink, Card } from "@/src/components/ui";
 import { Tabs } from "@/src/components/Tabs";
 import { engagements, fractionalAdvantages, fractionalHow, process } from "@/src/content/site";
+import { bookingHref } from "@/src/lib/booking";
 
 export const metadata: Metadata = pageMetadata({
   title: "Fractional finance leadership",
@@ -29,7 +30,7 @@ export default function FractionalPage() {
             the cost of a full-time hire — leaving behind a finance function that runs itself.
           </p>
           <div className="mt-8">
-            <ButtonLink href="/contact" variant="white">
+            <ButtonLink href={bookingHref("fractional-hero")} variant="white">
               Book a fractional day <ArrowRight className="h-4 w-4" />
             </ButtonLink>
           </div>
@@ -126,7 +127,7 @@ export default function FractionalPage() {
             ))}
           </div>
           <div className="mt-10 text-center">
-            <ButtonLink href="/contact" variant="white">
+            <ButtonLink href={bookingHref("fractional-cta")} variant="white">
               Talk about a fractional day <ArrowRight className="h-4 w-4" />
             </ButtonLink>
           </div>

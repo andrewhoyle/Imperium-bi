@@ -4,6 +4,7 @@ import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { Container, Section, SectionHeading, ButtonLink, buttonClass } from "@/src/components/ui";
 import { Tabs } from "@/src/components/Tabs";
 import { aiSite, aiServices, aiSuite } from "@/src/content/site";
+import { bookingHref } from "@/src/lib/booking";
 
 export const metadata: Metadata = pageMetadata({
   title: "AI strategy & governed AI",
@@ -33,7 +34,7 @@ export default function AiPage() {
             >
               Explore AIStrategise <ArrowUpRight className="h-4 w-4" />
             </a>
-            <ButtonLink href="/contact" variant="outline">
+            <ButtonLink href={bookingHref("ai-hero")} variant="outline">
               Book a call
             </ButtonLink>
           </div>
@@ -107,7 +108,7 @@ export default function AiPage() {
             obligation.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/contact" variant="white">
+            <ButtonLink href={bookingHref("ai-cta")} variant="white">
               Book a call <ArrowRight className="h-4 w-4" />
             </ButtonLink>
             <a

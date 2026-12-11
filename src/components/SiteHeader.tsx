@@ -9,6 +9,7 @@ import { navSections, site } from "@/src/content/site";
 import { ThemeToggle } from "@/src/components/ThemeToggle";
 import { buttonClass } from "@/src/components/ui";
 import { cn } from "@/src/lib/cn";
+import { bookingHref } from "@/src/lib/booking";
 
 function Wordmark() {
   return (
@@ -68,7 +69,7 @@ export function SiteHeader() {
             <ChevronDown className={cn("hidden h-4 w-4 transition-transform lg:block", open && "rotate-180")} aria-hidden />
           </button>
           <ThemeToggle />
-          <Link href="/contact" className={cn(buttonClass("primary"), "hidden sm:inline-flex")}>
+          <Link href={bookingHref("header")} className={cn(buttonClass("primary"), "hidden sm:inline-flex")}>
             Book a call
           </Link>
         </div>
@@ -104,7 +105,7 @@ export function SiteHeader() {
             ))}
           </div>
           <div className="border-t border-line px-5 py-3 sm:hidden">
-            <Link href="/contact" onClick={() => setOpen(false)} className={cn(buttonClass("primary"), "w-full")}>
+            <Link href={bookingHref("header-mobile")} onClick={() => setOpen(false)} className={cn(buttonClass("primary"), "w-full")}>
               Book a call
             </Link>
           </div>

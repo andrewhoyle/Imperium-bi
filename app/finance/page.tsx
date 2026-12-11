@@ -8,6 +8,7 @@ import { Tabs } from "@/src/components/Tabs";
 import { ServiceGrid } from "@/src/components/ServiceGrid";
 import { financeServices, process, boardJudgement } from "@/src/content/site";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { bookingHref } from "@/src/lib/booking";
 
 export const metadata: Metadata = pageMetadata({
   title: "Finance & FP&A",
@@ -111,7 +112,7 @@ export default function FinancePage() {
             ))}
           </div>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-5">
-            <ButtonLink href="/contact" variant="primary">
+            <ButtonLink href={bookingHref("finance")} variant="primary">
               Discuss an engagement <ArrowRight className="h-4 w-4" />
             </ButtonLink>
             <Link href="/leakage" className="py-2 text-sm font-semibold text-muted hover:text-brand-fg">

@@ -5,6 +5,7 @@ import { pageMetadata } from "@/src/lib/seo";
 import { Container, Section, SectionHeading, ButtonLink } from "@/src/components/ui";
 import { ecosystem } from "@/src/content/site";
 import { cn } from "@/src/lib/cn";
+import { bookingHref } from "@/src/lib/booking";
 
 export const metadata: Metadata = pageMetadata({
   title: "The Imperium ecosystem",
@@ -146,7 +147,7 @@ export default function EcosystemPage() {
             dark
           />
           <div className="mt-10 text-center">
-            <ButtonLink href="/contact" variant="white">
+            <ButtonLink href={bookingHref("ecosystem")} variant="white">
               Book a call <ArrowRight className="h-4 w-4" />
             </ButtonLink>
           </div>
