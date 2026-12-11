@@ -14,22 +14,12 @@ export const site = {
     eyebrow: "Finance · BI · AI",
     titleLead: "Finance that runs",
     titleAccent: "itself",
-    lead: "CIMA-qualified finance leadership and finance-systems expertise. I own the numbers end to end and rebuild the reporting around them — leaving behind a finance function that runs itself. Plus BI, analytics and AI for teams that need it.",
+    lead: "Qualified finance leadership and finance-systems expertise. I own the numbers end to end and rebuild the reporting around them — leaving behind a finance function that runs itself. Plus BI, analytics and AI for teams that need it.",
     sub: "Fractional or interim — senior finance leadership without the full-time hire.",
     availability: "Available now · Fractional, interim or contract",
     quote: "“I make things that as a kid I could only have dreamed of.”",
   },
 };
-
-export const nav: { label: string; href: string }[] = [
-  { label: "Fractional", href: "/fractional" },
-  { label: "Finance", href: "/finance" },
-  { label: "Data & BI", href: "/data-bi" },
-  { label: "AI", href: "/ai" },
-  { label: "Ecosystem", href: "/ecosystem" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
 
 /** The header's drop-down menu: every page, in sections. */
 export const navSections: { title: string; links: { label: string; href: string; about?: string }[] }[] = [
@@ -53,6 +43,7 @@ export const navSections: { title: string; links: { label: string; href: string;
     title: "Company",
     links: [
       { label: "Home", href: "/" },
+      { label: "Why us", href: "/why-us" },
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
     ],
@@ -64,14 +55,6 @@ export const navSections: { title: string; links: { label: string; href: string;
       { label: "Terms", href: "/terms" },
     ],
   },
-];
-
-export type Stat = { stat: string; unit?: string; label: string };
-export const stats: Stat[] = [
-  { stat: "25", unit: "yr", label: "Finance & BI experience" },
-  { stat: "CIMA", label: "ACMA · CGMA qualified" },
-  { stat: "1:1", label: "Owner-led delivery" },
-  { stat: "UK", label: "Remote-first" },
 ];
 
 export type Service = {
@@ -570,7 +553,7 @@ export const advantages: { title: string; blurb: string }[] = [
   {
     title: "Finance brain, engineer's hands",
     blurb:
-      "CIMA-qualified (ACMA · CGMA) with an advanced IT skillset — I own the numbers and build the automation behind them. Rare in one person, and the reason the work actually sticks.",
+      "Qualified (ACMA · CGMA) with an advanced IT skillset — I own the numbers and build the automation behind them. Rare in one person, and the reason the work actually sticks.",
   },
   {
     title: "Automation & process re-engineering",
@@ -643,7 +626,7 @@ export const about = {
   title: "Founder · Interim FC · FP&A",
   creds: ["ACMA · CGMA", "CIMA Qualified", "PRINCE2", "SQL · Power BI · Python"],
   bio: [
-    "Imperium Business Intelligence is led directly by Andrew Hoyle — audit-trained, CIMA-qualified, with 25 years owning the numbers: fifteen in investment-banking product control, then SME financial control, FP&A and interim consultancy for RWE, P&O Ferries, Bellway plc and a $400m-revenue agritech group.",
+    "Imperium Business Intelligence is led directly by Andrew Hoyle — audit-trained, qualified, with 25 years owning the numbers: fifteen in investment-banking product control, then SME financial control, FP&A and interim consultancy for RWE, P&O Ferries, Bellway plc and a $400m-revenue agritech group.",
     "Repeatedly brought in to stabilise and rebuild finance reporting under pressure — which is where the automation specialism started. Every engagement is owner-led: you work with the specialist, not a layer of account managers, and you're left with a finance function that runs itself rather than a report pack and a manual.",
   ],
 };

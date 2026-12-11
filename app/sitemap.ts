@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/fractional",
     "/ecosystem",
     "/leakage",
+    "/why-us",
     "/about",
     "/contact",
     "/privacy",
