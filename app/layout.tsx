@@ -21,7 +21,7 @@ const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body", di
 const siteUrl = "https://imperium-bi.co.uk";
 const titleDefault = "Imperium Business Intelligence — Finance, BI & AI";
 const description =
-  "Fractional, interim and contract finance leadership, business intelligence and AI. CIMA-qualified, owner-led by Andrew Hoyle. Month-end that runs itself.";
+  "Fractional, interim and contract finance leadership, business intelligence and AI. Qualified, owner-led by Andrew Hoyle. Month-end that runs itself.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

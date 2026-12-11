@@ -13,7 +13,7 @@ import { bookingHref } from "@/src/lib/booking";
 export const metadata: Metadata = pageMetadata({
   title: "Finance & FP&A",
   description:
-    "Interim financial control, month-end close automation, FP&A, board reporting and controls, with the numbers owned end to end by a CIMA-qualified FC.",
+    "Interim financial control, month-end close automation, FP&A, board reporting and controls, with the numbers owned end to end by a qualified FC.",
   path: "/finance",
 });
 
