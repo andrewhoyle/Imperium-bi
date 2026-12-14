@@ -9,9 +9,9 @@ import { clients, banking, advantages, howToBook, platforms, aiSite, folioNamesP
 import { bookingHref } from "@/src/lib/booking";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Why us",
+  title: "Why us: finance leaders who build systems",
   description:
-    "What Imperium does, why a qualified finance leader who also builds the systems is different, the software behind every engagement, how to book and the experience behind it.",
+    "Why a qualified finance leader who also builds the systems is different, with the software and 25 years of experience behind it, and how to book.",
   path: "/why-us",
 });
 

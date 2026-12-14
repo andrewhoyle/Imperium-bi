@@ -9,6 +9,8 @@ import { VercelAnalytics } from "@/src/components/VercelAnalytics";
 import { site } from "@/src/content/site";
 import { themeScript } from "@/src/lib/theme";
 import { Spotlight } from "@/src/components/Spotlight";
+import { JsonLd } from "@/src/components/JsonLd";
+import { Breadcrumbs } from "@/src/components/Breadcrumbs";
 
 const heading = Montserrat({
   subsets: ["latin"],
@@ -19,7 +21,7 @@ const heading = Montserrat({
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
 const siteUrl = "https://imperium-bi.co.uk";
-const titleDefault = "Imperium Business Intelligence — Finance, BI & AI";
+const titleDefault = "Fractional finance, Power BI & AI | Imperium BI";
 const description =
   "Fractional, interim and contract finance leadership, business intelligence and AI. Qualified, owner-led by Andrew Hoyle. Month-end that runs itself.";
 
@@ -50,11 +52,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#080b11" };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
+const organization = {
+  "@type": ["Organization", "ProfessionalService"],
+  "@id": `${siteUrl}/#organization`,
   name: site.legalName,
+  alternateName: site.name,
   url: siteUrl,
+  logo: `${siteUrl}/logo.png`,
+  image: `${siteUrl}/og-image.png`,
   description,
   email: site.email,
   telephone: site.phone,
@@ -78,6 +83,22 @@ const jsonLd = {
   sameAs: [site.linkedin, "https://aistrategise.com", "https://folionames.com/apps?developer=andrew-hoyle"],
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    organization,
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      name: site.legalName,
+      alternateName: site.name,
+      url: siteUrl,
+      inLanguage: "en-GB",
+      publisher: { "@id": `${siteUrl}/#organization` },
+    },
+  ],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-GB" className={`${heading.variable} ${body.variable}`} suppressHydrationWarning>
@@ -94,10 +115,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd data={jsonLd} />
+        <Breadcrumbs />
         <VercelAnalytics />
         <AnalyticsProvider />
         <Spotlight />
