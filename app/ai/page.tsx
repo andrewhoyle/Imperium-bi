@@ -7,9 +7,9 @@ import { aiSite, aiServices, aiSuite } from "@/src/content/site";
 import { bookingHref } from "@/src/lib/booking";
 
 export const metadata: Metadata = pageMetadata({
-  title: "AI strategy & governed AI",
+  title: "AI strategy, automation & governed AI",
   description:
-    "Practical AI, built and governed: LLM automation, governed agents, AI strategy and custom AI software, through Imperium’s dedicated AI practice, AIStrategise.",
+    "Practical AI, built and governed: LLM automation, governed agents, AI strategy and custom AI software, through Imperium’s AI practice, AIStrategise.",
   path: "/ai",
 });
 

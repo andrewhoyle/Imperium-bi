@@ -5,7 +5,7 @@ import { Container, Section, SectionHeading } from "@/src/components/ui";
 import { about, site, clients, banking } from "@/src/content/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About",
+  title: "About Andrew Hoyle, ACMA CGMA",
   description:
     "Imperium Business Intelligence is led directly by Andrew Hoyle ACMA CGMA, with 25 years across investment-banking product control, SME finance and FP&A.",
   path: "/about",

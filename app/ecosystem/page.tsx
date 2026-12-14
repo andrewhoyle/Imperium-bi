@@ -8,7 +8,7 @@ import { cn } from "@/src/lib/cn";
 import { bookingHref } from "@/src/lib/booking";
 
 export const metadata: Metadata = pageMetadata({
-  title: "The Imperium ecosystem",
+  title: "Imperium ecosystem: finance, data & AI apps",
   description:
     "Finance, data and AI services and platforms from Imperium: planning, funding, finance, reporting, app builds, AI governance and protection in one place.",
   path: "/ecosystem",

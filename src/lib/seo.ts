@@ -5,7 +5,8 @@ import { site } from "@/src/content/site";
  * Per-page metadata: its own canonical URL, and Open Graph / Twitter cards that
  * describe this page rather than the homepage. Next merges `openGraph` shallowly,
  * so every field, the share image included, is set here.
- * Keep descriptions between 120 and 160 characters so search results don't cut them.
+ * Keep descriptions between 120 and 155 characters, and full titles to 60, so search results
+ * don't cut them (seo.test.ts checks).
  */
 export function pageMetadata({
   title,

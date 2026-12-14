@@ -5,7 +5,7 @@ import { ContactForm } from "@/src/components/ContactForm";
 import { site } from "@/src/content/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact",
+  title: "Contact us or book a discovery call",
   description:
     "Book a free discovery call or send a message about fractional finance, interim cover, BI or AI. We reply to every enquiry within one business day.",
   path: "/contact",
