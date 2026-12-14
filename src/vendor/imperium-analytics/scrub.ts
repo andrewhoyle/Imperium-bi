@@ -39,9 +39,35 @@ export interface Scrubber {
 /** Plain or URL-encoded (`%40`) email addresses. */
 export const EMAIL = /[A-Z0-9._%+-]+(?:@|%40)[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi;
 export const EMAIL_PLACEHOLDER = '[email]';
-/** A phone number: 8+ digits, optionally with +, spaces, dots, dashes or brackets. */
-const PHONE = /\+?\d[\d\s().-]{6,}\d/g;
+/**
+ * Phone numbers in utm_ values (0.7.5), in two passes:
+ *
+ * 1. PHONE_STRICT, always redacted, even inside a token (`ref-07700900123`):
+ *    a number shaped like a dialled phone number, a leading `0` and 10 or 11
+ *    digits in all (UK and most national formats), or a leading `+` or `00` and
+ *    10 to 15 digits (E.164). Separators (space . - ( )) between digits allowed.
+ * 2. PHONE, any other run of 8+ digits and separators, redacted unless it is part
+ *    of a token: glued to a letter or digit, or to a `_` or `-` that is itself
+ *    glued to a letter or digit, on either side (`jf-c-123456789`,
+ *    `campaign_20261212`, `abc12345678`, `promo-2026-12-12`), or a calendar date
+ *    on its own (`2026-12-12`, `20261212`).
+ *
+ * Campaign ids (`jf-c-<id>`, `<word>_<digits>`) never start with 0 or +, so they
+ * are kept; a token holding a number without a leading 0 or + (`ref-7700900123`)
+ * is kept too, the accepted trade-off.
+ */
+const PHONE_STRICT =
+  /(?<![\d+])(?:\(?0(?:[\s().-]{0,2}\d){9,10}|(?:\+|00)\s?\(?\d(?:[\s().-]{0,2}\d){9,14})(?!\d)/g;
+const PHONE =
+  /(?<![A-Za-z0-9])(?<![A-Za-z0-9][_-])\+?\(?\d[\d\s().-]{6,}\d(?![A-Za-z0-9])(?![_-][A-Za-z0-9])/g;
+/** A calendar date on its own: kept, as campaigns are often named by date. */
+const DATE = /^(?:19|20)\d\d([-./]?)(?:0[1-9]|1[0-2])\1(?:0[1-9]|[12]\d|3[01])$/;
 export const PHONE_PLACEHOLDER = '[phone]';
+/** Phone numbers replaced by PHONE_PLACEHOLDER, as the rule above says. */
+export const redactPhones = (value: string): string =>
+  value
+    .replace(PHONE_STRICT, PHONE_PLACEHOLDER)
+    .replace(PHONE, (m) => (DATE.test(m) ? m : PHONE_PLACEHOLDER));
 /**
  * A URL anywhere inside a string (e.g. $elements_chain): absolute, a hash route,
  * or a relative path with a query that follows a quote or `=` (an attribute value).
@@ -54,7 +80,7 @@ const UTM = /^utm_[a-z]+$/;
 
 /** A utm_ value without email addresses or phone numbers. */
 export const scrubUtmValue = (value: string): string =>
-  value.replace(EMAIL, EMAIL_PLACEHOLDER).replace(PHONE, PHONE_PLACEHOLDER);
+  redactPhones(value.replace(EMAIL, EMAIL_PLACEHOLDER));
 /** A utm_ property as PostHog stores it: `utm_source`, `$initial_utm_source`. */
 const UTM_PROPERTY = /^(?:\$initial_)?utm_[a-z]+$/;
 /** One path segment's value: stops at the next separator or the end of a quoted value. */

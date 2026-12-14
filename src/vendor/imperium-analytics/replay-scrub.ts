@@ -338,7 +338,7 @@ export interface SnapshotScrubOptions {
    * properties, percentages, calc(), gradients, url()). Full snapshots, added
    * nodes and attribute changes alike.
    */
-  figures?: boolean;
+  figures?: boolean | undefined;
 }
 
 /**

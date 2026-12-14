@@ -108,7 +108,7 @@ export type Campaign = Readonly<Record<string, string>>;
 
 export interface CaptureBeforeLeavingOptions {
   /** The longest the returned promise waits (default 1500 ms); the send carries on after it. */
-  timeoutMs?: number;
+  timeoutMs?: number | undefined;
 }
 
 export interface AnalyticsOptions extends HostGuardOptions {
@@ -117,18 +117,18 @@ export interface AnalyticsOptions extends HostGuardOptions {
   /** The project key (public). A function is read on each use; empty disables analytics. */
   apiKey: string | (() => string | undefined);
   /** Ingestion host; defaults to the shared EU host. */
-  apiHost?: string | (() => string | undefined);
+  apiHost?: (string | (() => string | undefined)) | undefined;
   /** Prefix for the consent storage key and window events; defaults to `app`. */
-  storagePrefix?: string;
+  storagePrefix?: string | undefined;
   /**
    * Query parameters kept in URLs sent to PostHog (utm_ tags are always kept).
    * Keep only values that can never hold personal data.
    */
-  keepQueryParams?: RegExp;
+  keepQueryParams?: RegExp | undefined;
   /** Path tokens replaced in every URL, pathname and referrer, e.g. ['/c/:token', '/accept-invitation/:id']. */
-  redactPaths?: readonly PathRedaction[];
+  redactPaths?: readonly PathRedaction[] | undefined;
   /** Drops captured page text ($el_text, element text, copied text) and $external_click_url. Off by default. */
-  dropPageText?: boolean;
+  dropPageText?: boolean | undefined;
   /**
    * How much of an autocaptured element is sent. 'full' (the default) is PostHog's
    * own detail, scrubbed. 'tag-and-position' sends each element as its tag and
@@ -137,52 +137,52 @@ export interface AnalyticsOptions extends HostGuardOptions {
    * `$elements_chain` is rebuilt from tags and positions (dropped whole if it does
    * not parse); `$el_text` and `$external_click_url` are dropped.
    */
-  elementDetail?: 'full' | 'tag-and-position';
+  elementDetail?: 'full' | 'tag-and-position' | undefined;
   /** Property names removed from every event (properties, not $set) before anything else. */
-  dropProperties?: Iterable<string>;
+  dropProperties?: Iterable<string> | undefined;
   /**
    * Masks credential-named keys and credential-looking values (API keys, bearer
    * tokens, JWTs, database URLs) in properties, $set and $set_once. Off by default.
    */
-  maskCredentials?: boolean;
+  maskCredentials?: boolean | undefined;
   /**
    * Routes where nothing loads or sends, e.g. ['/admin', /^\/c\//]. Hash routes are
    * matched too. An event is also dropped when its $pathname, $prev_pageview_pathname
    * or $prev_pageview_url, or a same-origin $referrer, $initial_referrer or
    * $session_entry_referrer, is on an excluded route (since 0.7.3).
    */
-  excludeRoutes?: readonly RouteRule[];
+  excludeRoutes?: readonly RouteRule[] | undefined;
   /**
    * True: once the page is seen on an excluded route, nothing loads or sends for
    * the rest of the page's life, until a full reload. Seen when the page starts
    * there, on popstate and hashchange, and whenever routeChanged(),
    * capturePageview() or capture runs there. Off by default.
    */
-  excludeSticky?: boolean;
+  excludeSticky?: boolean | undefined;
   /**
    * True: a page opened from an excluded route of this site (a same-origin
    * document.referrer on one) never starts: nothing loads or sends. Off by default.
    */
-  excludeFromReferrer?: boolean;
+  excludeFromReferrer?: boolean | undefined;
   /**
    * The app's own last word on each event, run after the package's rules and
    * scrubbing: return the event (changed or not), or null to drop it. A hook
    * that throws drops the event.
    */
-  beforeSend?: (event: CaptureResult) => CaptureResult | null;
+  beforeSend?: ((event: CaptureResult) => CaptureResult | null) | undefined;
   /** Masked session replay after Accept. Off unless the app turns it on. */
-  sessionReplay?: boolean;
+  sessionReplay?: boolean | undefined;
   /**
    * More elements replay blanks out, added to the default
    * 'img, video, canvas, iframe, [data-ph-block]', e.g. 'svg:not([data-ph-icon])' for inline charts.
    */
-  replayBlockSelector?: string;
+  replayBlockSelector?: string | undefined;
   /**
    * The replay text mask. true: maskReplayText (a word with a digit becomes a
    * fixed '***', so a figure's length does not show its size); or your own
    * function. Unset: PostHog's own mask, one '*' per character.
    */
-  replayMaskText?: boolean | ((text: string) => string);
+  replayMaskText?: (boolean | ((text: string) => string)) | undefined;
   /**
    * Strips what can carry a figure from replay snapshots before they leave: SVG
    * drawing data except under a small icon marked data-ph-icon, the size of
@@ -191,7 +191,7 @@ export interface AnalyticsOptions extends HostGuardOptions {
    * showing figures, use it with replayBlockSelector: REPLAY_BLOCK_CHARTS and
    * replayMaskText: true.
    */
-  replayScrubFigures?: boolean;
+  replayScrubFigures?: boolean | undefined;
   /**
    * Waits this many ms after the page's load event, then for an idle moment (at
    * most 4 s more), before PostHog downloads, so its script never runs beside the
@@ -199,9 +199,9 @@ export interface AnalyticsOptions extends HostGuardOptions {
    * captureBeforeLeaving() does not wait. Unset: load on the first idle moment
    * after the load event (at most 3 s), as before.
    */
-  loadDelayMs?: number;
+  loadDelayMs?: number | undefined;
   /** Captures $web_vitals (LCP, CLS, FCP, INP) in the anonymous and identified tiers. Off by default. */
-  webVitals?: boolean;
+  webVitals?: boolean | undefined;
   /**
    * The privacy policy or banner version. A choice stored under another version
    * is asked again: needsConsent() turns true. Unset: choices never expire.
@@ -209,7 +209,7 @@ export interface AnalyticsOptions extends HostGuardOptions {
    * not '2.0' or '02' (a numeric version in a stored JSON record reads as its
    * string, so 2 matches '2').
    */
-  policyVersion?: string;
+  policyVersion?: string | undefined;
   /**
    * Reads consent the app stored itself before it used this package. Called with
    * the raw value and its key when the consent key (`<storagePrefix>-cookie-consent`)
@@ -223,36 +223,36 @@ export interface AnalyticsOptions extends HostGuardOptions {
    * undefined to leave it to the package's own reading. jsonConsentRecord()
    * makes one for the common JSON-record and bare-word shapes.
    */
-  legacyConsent?: LegacyConsentReader;
+  legacyConsent?: LegacyConsentReader | undefined;
   /** More keys an app stored consent under, read by legacyConsent while the consent key is empty. */
-  legacyConsentKeys?: readonly string[];
+  legacyConsentKeys?: readonly string[] | undefined;
   /**
    * True (the default): with no choice of the visitor's own in force, a browser's
    * Global Privacy Control signal (navigator.globalPrivacyControl === true) is
    * taken as "Don't count my visits", and the banner is not shown. An explicit
    * choice still wins. False: ignore the signal (0.3.0 behaviour).
    */
-  respectGpc?: boolean;
+  respectGpc?: boolean | undefined;
   /** Overrides the banner copy returned by consentOptions(). */
-  consentText?: Partial<Record<ConsentChoice, ConsentText>>;
+  consentText?: Partial<Record<ConsentChoice, ConsentText>> | undefined;
   /**
    * Called with every consent record stored (a new choice, or one claimed by the
    * account that signs in), e.g. to keep it on the server as evidence.
    */
-  onConsentRecorded?: (record: ConsentRecord) => void;
+  onConsentRecorded?: ((record: ConsentRecord) => void) | undefined;
   /**
    * Same-origin URL that each record of a signed-in account (record.user set) is
    * POSTed to as JSON, with credentials and keepalive. Best effort. The server
    * should take the account from its own session, not from the body.
    */
-  consentEndpoint?: string;
+  consentEndpoint?: string | undefined;
   /**
    * Prefix of the URL parameters that carry the visit's campaign tags from page
    * to page without storage (carryCampaign): `utm_source` travels as
    * `ia_source`. Default 'ia_'. These parameters are always scrubbed from event
    * URLs. An empty string turns carrying off.
    */
-  campaignCarryPrefix?: string;
+  campaignCarryPrefix?: string | undefined;
   /**
    * More campaign parameters, by name, each with the pattern its whole value must
    * match, e.g. STUDIO_CLICK_PARAM ({ sref: /^[A-Za-z0-9]{20}$/ }). A matching
@@ -262,7 +262,7 @@ export interface AnalyticsOptions extends HostGuardOptions {
    * event URLs, matched or not, and never sent as properties unless the app adds
    * them itself. Names that are utm_ tags or campaign tag words are ignored.
    */
-  campaignExtraParams?: Readonly<Record<string, RegExp>>;
+  campaignExtraParams?: Readonly<Record<string, RegExp>> | undefined;
   /**
    * Campaign parameters kept last touch instead of first touch, e.g. ['sref']
    * (STUDIO_LAST_TOUCH) for Studio, which credits the click that brought the
@@ -274,12 +274,12 @@ export interface AnalyticsOptions extends HostGuardOptions {
    * names (`utm_campaign`); others are ignored. Default: none, all first touch.
    * @since 0.7.4
    */
-  campaignLastTouch?: readonly string[];
+  campaignLastTouch?: readonly string[] | undefined;
   /**
    * True (the default): the app calls capturePageview() on each route change,
    * which a hash router needs. False: PostHog tracks history changes itself.
    */
-  manualPageviews?: boolean;
+  manualPageviews?: boolean | undefined;
 }
 
 export interface Analytics {
@@ -505,6 +505,8 @@ export function createAnalytics(options: AnalyticsOptions): Analytics {
   let client: PostHog | null = null;
   /** The load under way, shared by everyone who waits for it. */
   let loading: Promise<void> | null = null;
+  /** Whether this page moved PostHog to local storage (its own opt-in flag can be gone after reset()). */
+  let persisting = false;
   /** An event is waiting to leave before a navigation: send what was held by beacon too. */
   let leaving = false;
   let loadScheduled = false;
@@ -826,6 +828,10 @@ export function createAnalytics(options: AnalyticsOptions): Analytics {
       disable_conversations: true,
       disable_product_tours: true,
       disable_external_dependency_loading: true,
+      // No feature flags: that request skips before_send, so it would carry the landing page's
+      // whole address (reset tokens and emails included), in every tier. Not
+      // advanced_disable_flags, which also stops the remote config session replay needs.
+      advanced_disable_feature_flags: true,
       // Each event goes out on its own, so nothing queued is sent after an objection.
       request_batching: false,
       // Last line of defence: an objection or excluded route drops every event,
@@ -939,24 +945,28 @@ export function createAnalytics(options: AnalyticsOptions): Analytics {
     }
   }
 
+  /** Persist from now on, then reset the cookieless state and mint a fresh device id. */
+  function optIn(posthog: PostHog): void {
+    persisting = true;
+    posthog.set_config({ persistence: 'localStorage' });
+    posthog.opt_in_capturing({ captureEventName: false });
+  }
+
   /** Moves a loaded PostHog into the tier for the current choice. */
   function sync(posthog: PostHog): void {
     if (isAccepted(current)) {
-      if (!posthog.has_opted_in_capturing()) {
-        // Persist from now on, then reset the cookieless state and mint a fresh device id.
-        posthog.set_config({ persistence: 'localStorage' });
-        posthog.opt_in_capturing({ captureEventName: false });
-      }
+      if (!posthog.has_opted_in_capturing()) optIn(posthog);
       if (replay && current === 'accepted') void startRecording(posthog);
       else posthog.stopSessionRecording();
     } else {
       identity = null;
       posthog.stopSessionRecording();
-      if (posthog.has_opted_in_capturing() || current === 'objected') {
+      if (persisting || posthog.has_opted_in_capturing() || current === 'objected') {
         // Back to cookieless (opting out resets the identity) and memory-only; then
         // drop the stored opt-out flag too, as the anonymous tier keeps nothing in the browser.
         posthog.opt_out_capturing();
         posthog.set_config({ persistence: 'memory' });
+        persisting = false;
         clearStoredState();
       }
     }
@@ -1039,6 +1049,9 @@ export function createAnalytics(options: AnalyticsOptions): Analytics {
     identity = null;
     if (client) {
       client.reset();
+      // PostHog's reset() also drops the stored opt-in, which would leave an accepted visitor
+      // uncounted and a later Reject with nothing to undo. The choice outlives the sign-out.
+      if (!client.has_opted_in_capturing()) optIn(client);
       client.register({ app });
     }
   }
