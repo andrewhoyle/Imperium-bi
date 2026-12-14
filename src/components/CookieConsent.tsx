@@ -30,10 +30,16 @@ const CURRENT_CHOICE: Record<ConsentChoice, string> = {
  * counting. A browser sending Global Privacy Control is treated as "Don't count
  * my visits" and not asked, though Cookie settings still opens the banner. With
  * no PostHog key configured the banner never shows.
+ *
+ * On a first visit it's a short box, so it doesn't hide the page on a phone: one
+ * sentence, Reject and Accept, and "More" for the full text and every choice.
+ * Opened from "Cookie settings" it shows everything at once.
  */
 export function CookieConsent() {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const boxRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   /** Focus moves to the banner only when the visitor asked for it, not on first load. */
   const reopened = useRef(false);
@@ -50,6 +56,7 @@ export function CookieConsent() {
       returnFocus.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setChoice(ownConsent());
+      setShowAll(true);
       setOpen(true);
     };
     // A choice made in another tab (AnalyticsProvider applies it).
@@ -65,28 +72,90 @@ export function CookieConsent() {
   }, []);
 
   useEffect(() => {
-    if (open && reopened.current) headingRef.current?.focus();
-  }, [open]);
+    if (open && showAll && reopened.current) headingRef.current?.focus();
+  }, [open, showAll]);
+
+  // While the box is up the page gets room for it at the bottom, so everything can be
+  // scrolled clear of it and a focused field doesn't end up behind it.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!open || !box) return;
+    const root = document.documentElement;
+    const { body } = document;
+    const before = [root.style.scrollPaddingBottom, body.style.paddingBottom] as const;
+    const makeRoom = () => {
+      root.style.scrollPaddingBottom = body.style.paddingBottom = `${box.offsetHeight + 16}px`;
+    };
+    makeRoom();
+    const observer = new ResizeObserver(makeRoom);
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+      [root.style.scrollPaddingBottom, body.style.paddingBottom] = before;
+    };
+  }, [open, showAll]);
 
   if (!open) return null;
 
   const options = consentOptions();
   const objection = options.find((o) => o.choice === "objected");
+  const shortOptions = options.filter((o) => o.choice === "rejected" || o.choice === "accepted");
 
   const choose = (next: ConsentChoice) => {
     saveConsent(next);
     setChoice(next);
     setOpen(false);
+    setShowAll(false);
     // The banner unmounts; without this, keyboard focus would fall back to the page start.
     returnFocus.current?.focus();
     returnFocus.current = null;
   };
 
+  if (!showAll) {
+    return (
+      <section
+        ref={boxRef}
+        role="region"
+        aria-label="Cookie settings"
+        className="fixed inset-x-2 bottom-2 z-50 mx-auto max-w-3xl rounded-xl border border-line bg-bg-soft px-4 py-3 shadow-2xl sm:flex sm:items-center sm:gap-5"
+      >
+        <p className="text-xs leading-4 text-muted">
+          We count visits anonymously, without cookies. Accept to also remember your device and
+          record masked sessions.
+        </p>
+        <div className="mt-2 flex shrink-0 items-center gap-2 sm:mt-0">
+          {shortOptions.map((o) => (
+            <button
+              key={o.choice}
+              type="button"
+              title={o.description}
+              className="min-h-11 flex-1 cursor-pointer rounded-lg border border-line px-5 text-sm font-semibold text-ink hover:border-brand"
+              onClick={() => choose(o.choice)}
+            >
+              {o.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="min-h-11 cursor-pointer px-3 text-sm text-muted underline hover:text-ink"
+            onClick={() => {
+              reopened.current = true;
+              setShowAll(true);
+            }}
+          >
+            More
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
+      ref={boxRef}
       role="region"
       aria-labelledby="cookie-banner-title"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-2xl rounded-2xl border border-line bg-bg-soft p-5 shadow-2xl sm:p-6"
+      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-h-[85dvh] max-w-2xl overflow-y-auto rounded-2xl border border-line bg-bg-soft p-5 shadow-2xl sm:p-6"
     >
       <h2
         id="cookie-banner-title"
