@@ -49,25 +49,25 @@ export function asConsentRecord(value: unknown): ConsentRecord | null {
 
 export interface JsonConsentRecordOptions {
   /** The field holding the choice. Default 'choice'. */
-  choiceField?: string;
+  choiceField?: string | undefined;
   /** The field holding the policy version (a string or a number). Default 'version'. */
-  versionField?: string;
+  versionField?: string | undefined;
   /** The field holding the ISO time of the choice. Default 'at'. */
-  atField?: string;
+  atField?: string | undefined;
   /** The field holding the internal user id. Default 'user'. */
-  userField?: string;
+  userField?: string | undefined;
   /**
    * The app's stored choice words mapped to the package's, e.g.
    * `{ yes: 'accepted', no: 'rejected' }`. Words already the package's
    * (accepted, accepted-without-replay, rejected, objected) need no entry.
    */
-  map?: Readonly<Record<string, ConsentChoice>>;
+  map?: Readonly<Record<string, ConsentChoice>> | undefined;
   /**
    * A bare word stored instead of a JSON record (an app's first build often
    * stored just "accepted"): read as that choice under this version, with no
    * time or user. Unset: a bare word is left to the package's own reading.
    */
-  bareWordVersion?: string | null;
+  bareWordVersion?: string | null | undefined;
 }
 
 /**

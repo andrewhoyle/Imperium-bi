@@ -9,9 +9,9 @@ export const EU_HOSTS: readonly string[] = ['https://eu.i.posthog.com', 'https:/
 /** The host guard's options, shared by the browser and server helpers. */
 export interface HostGuardOptions {
   /** Only send to PostHog's EU cloud (EU_HOSTS): any other configured host is ignored. */
-  euOnly?: boolean;
+  euOnly?: boolean | undefined;
   /** Only send to these origins (overrides euOnly). Any other configured host is ignored. */
-  allowedHosts?: readonly string[];
+  allowedHosts?: readonly string[] | undefined;
 }
 
 const warned = new Set<string>();
