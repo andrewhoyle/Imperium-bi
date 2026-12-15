@@ -517,6 +517,8 @@ export function createAnalytics(options: AnalyticsOptions): Analytics {
   let queue: QueuedEvent[] = [];
   /** The user to identify once PostHog loads (Accept tier only). */
   let identity: { id: string; properties: Record<string, unknown> | undefined } | null = null;
+  /** Signed out before PostHog loaded: forget any account an earlier visit left in the browser. */
+  let forgetOnLoad = false;
 
   const apiKey = () => read(options.apiKey);
   const isConfigured = () => apiKey() !== '';
@@ -956,6 +958,7 @@ export function createAnalytics(options: AnalyticsOptions): Analytics {
   function sync(posthog: PostHog): void {
     if (isAccepted(current)) {
       if (!posthog.has_opted_in_capturing()) optIn(posthog);
+      if (forgetOnLoad) forget(posthog);
       if (replay && current === 'accepted') void startRecording(posthog);
       else posthog.stopSessionRecording();
     } else {
@@ -970,6 +973,7 @@ export function createAnalytics(options: AnalyticsOptions): Analytics {
         clearStoredState();
       }
     }
+    forgetOnLoad = false;
     // Opting in or out resets super properties, so tag the app again.
     posthog.register({ app });
   }
@@ -1014,7 +1018,12 @@ export function createAnalytics(options: AnalyticsOptions): Analytics {
     syncStoredCampaign();
     rememberCampaign();
     if (client) sync(client);
-    else scheduleLoad();
+    else {
+      // The library may load seconds later, or never if the visitor leaves first, so what an
+      // earlier Accept stored goes now. While sign-in loads it stays: the Accept may be theirs.
+      if (!isAccepted(choice) && viewer.state !== 'pending') clearStoredState();
+      scheduleLoad();
+    }
     // The signed-in viewer is identified as soon as their own Accept applies.
     if (isAccepted(choice) && viewer.state === 'known' && viewer.userId) {
       if (identity?.id !== viewer.userId) identify(viewer.userId);
@@ -1040,20 +1049,30 @@ export function createAnalytics(options: AnalyticsOptions): Analytics {
     const owner = readRecord()?.user;
     if (owner && owner !== id) return false;
     identity = { id, properties };
+    forgetOnLoad = false;
     client?.identify(id, properties);
     return true;
   }
 
+  /** Forgets the account PostHog holds, if any. An unidentified device keeps its id. */
+  function forget(posthog: PostHog): void {
+    if (posthog.get_property('$user_state') !== 'identified') return;
+    posthog.reset();
+    // PostHog's reset() also drops the stored opt-in, which would leave an accepted visitor
+    // uncounted and a later Reject with nothing to undo. The choice outlives the sign-out.
+    if (!posthog.has_opted_in_capturing()) optIn(posthog);
+    posthog.register({ app });
+  }
+
   function reset(): void {
-    if (!isAccepted(current)) return;
     identity = null;
-    if (client) {
-      client.reset();
-      // PostHog's reset() also drops the stored opt-in, which would leave an accepted visitor
-      // uncounted and a later Reject with nothing to undo. The choice outlives the sign-out.
-      if (!client.has_opted_in_capturing()) optIn(client);
-      client.register({ app });
+    if (!client) {
+      // An earlier visit may have left an account behind (a session that ended on its own):
+      // it is forgotten as soon as PostHog loads, before anything is sent.
+      forgetOnLoad = true;
+      return;
     }
+    if (isAccepted(current)) forget(client);
   }
 
   function setViewer(next: Viewer): boolean {
@@ -1086,7 +1105,7 @@ export function createAnalytics(options: AnalyticsOptions): Analytics {
       // The tier moves first, so nobody is identified under someone else's Accept.
       if (applied) applyConsent(readStoredConsent());
       if (userId && identity?.id !== userId) identify(userId);
-      else if (before) reset();
+      else if (!userId) reset();
     }
     globalThis.dispatchEvent?.(
       new CustomEvent(consentEvent, { detail: { consent: readStoredConsent() } }),

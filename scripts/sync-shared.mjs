@@ -27,7 +27,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 
-const VERSION = "0.7.6";
+const VERSION = "0.7.7";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const TARBALLS = [
   // C:\Apps\2_Webpages\imperium-bi-site -> C:\Apps\1_Shared_App_Tools
