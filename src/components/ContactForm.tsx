@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Send, CheckCircle2 } from "lucide-react";
 import { buttonClass } from "@/src/components/ui";
 import { cn } from "@/src/lib/cn";
 import { bookingTopics } from "@/src/content/site";
 import { visitCampaign } from "@/src/lib/analytics";
+import { useFormStart } from "@/src/components/useFormStart";
 
 const field =
   "w-full rounded-xl border border-line bg-bg-soft px-4 py-3 text-sm text-ink placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-brand/40";
 const label = "mb-1.5 block font-display text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-muted";
 
 export function ContactForm() {
-  const loaded = useRef<number>(Date.now());
+  const formStart = useFormStart();
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [msg, setMsg] = useState("");
   const [topic, setTopic] = useState("");
@@ -46,7 +47,7 @@ export function ContactForm() {
           date,
           time: data.get("time"),
           website: data.get("website"),
-          elapsed: Date.now() - loaded.current,
+          start: formStart.start(),
           // The visit's campaign tags (utm_*, sref), so the enquiry can be credited to it.
           campaign: visitCampaign(),
         }),
@@ -58,6 +59,7 @@ export function ContactForm() {
     } catch (err) {
       setStatus("error");
       setMsg((err as Error).message);
+      formStart.refresh();
     }
   }
 

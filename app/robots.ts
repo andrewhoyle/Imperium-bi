@@ -1,8 +1,6 @@
 import type { MetadataRoute } from "next";
+import { robotsRules } from "@/src/lib/robots";
 
 export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: { userAgent: "*", allow: "/" },
-    sitemap: "https://imperium-bi.co.uk/sitemap.xml",
-  };
+  return robotsRules();
 }
