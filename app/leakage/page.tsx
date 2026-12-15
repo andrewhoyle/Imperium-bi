@@ -7,9 +7,9 @@ import { LeakageEstimator } from "@/src/components/LeakageEstimator";
 import { JsonLd } from "@/src/components/JsonLd";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Leakage estimator",
+  title: "Free profit leakage estimator",
   description:
-    "Estimate the profit, cash and time your business may be losing to late billing, overpayments and slow month ends. Free, and your figures stay in your browser.",
+    "Estimate the profit, cash and time your business may lose to late billing, overpayments and slow month ends. Free; your figures stay in your browser.",
   path: "/leakage",
 });
 

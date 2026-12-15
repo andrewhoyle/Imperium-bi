@@ -5,7 +5,7 @@ import { ServiceGrid } from "@/src/components/ServiceGrid";
 import { dataServices, aiItems } from "@/src/content/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Data, BI & AI",
+  title: "Power BI dashboards, data & automation",
   description:
     "Power BI dashboards, data pipelines, analytics, automation and practical AI, applying the same rigour to your data that we bring to your finances.",
   path: "/data-bi",

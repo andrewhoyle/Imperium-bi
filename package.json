@@ -2,7 +2,7 @@
   "name": "imperium-bi-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Imperium Business Intelligence Ltd \u2014 finance, BI & AI consultancy website.",
+  "description": "Imperium Business Intelligence Ltd — finance, BI & AI consultancy website.",
   "engines": {
     "node": ">=20.11.0 <23"
   },

@@ -7,7 +7,7 @@ import { engagements, fractionalAdvantages, fractionalHow, process } from "@/src
 import { bookingHref } from "@/src/lib/booking";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Fractional finance leadership",
+  title: "Fractional finance from a day a month",
   description:
     "Fractional finance leadership from a day a month: I learn how your business works, then re-engineer and automate the finance function around it.",
   path: "/fractional",
