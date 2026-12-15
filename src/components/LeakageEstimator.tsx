@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { cn } from "@/src/lib/cn";
 import { track, visitCampaign } from "@/src/lib/analytics";
 import { withCampaign } from "@/src/lib/attribution";
+import { useFormStart } from "@/src/components/useFormStart";
 import {
   activeLeaks, base, benefit, defaultShares, formatInput, formatK, inputDefs, leaks, PACKS, presets,
   parseFigure, shareOrderProblem, size, steps, totals,
@@ -351,7 +352,7 @@ function NextSteps({ all, inputs, shares, packs, sel }: { all: Totals[]; inputs:
   const [copied, setCopied] = useState(false);
   const [mail, setMail] = useState<"closed" | "open" | "sending" | "sent" | "error">("closed");
   const [error, setError] = useState("");
-  const opened = useRef(Date.now());
+  const formStart = useFormStart();
   const likely = all[1].benefit;
   const top = activeLeaks(packs)
     .map((l) => ({ id: l.id, v: benefit(l.id, inputs, shares, 1) }))
@@ -383,7 +384,7 @@ function NextSteps({ all, inputs, shares, packs, sel }: { all: Totals[]; inputs:
           name: data.get("name"),
           email: data.get("email"),
           website: data.get("website"),
-          elapsed: Date.now() - opened.current,
+          start: formStart.start(),
           campaign: visitCampaign(),
           estimate: { benefit: pick("benefit"), P: pick("P"), C: pick("C"), T: pick("T"), top, packs },
         }),
@@ -395,6 +396,7 @@ function NextSteps({ all, inputs, shares, packs, sel }: { all: Totals[]; inputs:
     } catch (err) {
       setError((err as Error).message);
       setMail("error");
+      formStart.refresh();
     }
   }
 
