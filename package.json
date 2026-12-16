@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "sync:shared": "node scripts/sync-shared.mjs",
     "check:shared": "node scripts/sync-shared.mjs --check",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-resolve.mjs --test --test-concurrency=8 \"src/**/*.test.ts\""
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-resolve.mjs --test --test-concurrency=8 \"src/**/*.test.ts\"",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@vercel/analytics": "^1.4.1",
@@ -41,5 +42,10 @@
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.62.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "semver@>=7.0.0 <7.8.6": "^7.8.6"
+    }
   }
 }
