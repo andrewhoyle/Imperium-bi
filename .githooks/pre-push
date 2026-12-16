@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Shared CI kit gate (C:\Apps\1_Shared_App_Tools\ci-runner-kit\add-push-hook.sh).
+# On the owner's PC a push goes ahead only when the kit's prepush.sh has passed for exactly
+# this commit with nothing changed since. It never re-runs the checks: a hook re-running the
+# suite beside other heavy runs took Windows to 1.5 GB free on 2026-11-26.
+KIT=/c/Apps/1_Shared_App_Tools/ci-runner-kit
+[ -f "$KIT/prepush-ok.sh" ] || exit 0 # not the owner's PC: CI is the gate there
+bash "$KIT/prepush-ok.sh" && exit 0
+echo "pre-push: prepush.sh has not passed for $(git rev-parse --short HEAD) (or files changed since)." >&2
+echo "Run: bash $KIT/prepush.sh \"$(git rev-parse --show-toplevel)\"   then push again." >&2
+exit 1
