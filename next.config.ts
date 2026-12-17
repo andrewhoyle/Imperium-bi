@@ -30,6 +30,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // CI's check job type-checks in its own step first and sets BUILD_SKIPS_TYPES=1, so its build doesn't
+  // do it twice. Unset everywhere else, the production build included.
+  typescript: { ignoreBuildErrors: process.env.BUILD_SKIPS_TYPES === "1" },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
