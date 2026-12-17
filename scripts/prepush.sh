@@ -3,8 +3,8 @@
 #
 #   C:\Apps\1_Shared_App_Tools\ci-runner-kit\prepush.sh C:\Apps\2_Webpages\imperium-bi-site
 #
-# The repo has no GitHub workflows: Vercel builds every push to main. So this is the whole gate before a
-# push: typecheck, lint, the unit tests and the production build Vercel will run. Stops at the first failure.
+# The checks of .github/workflows/ci.yml that finish in a few minutes: typecheck, lint, the unit tests, the
+# dependency audit and the production build the deploy job will run. Stops at the first failure.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -21,6 +21,9 @@ pnpm lint
 
 step "unit tests"
 pnpm test
+
+step "dependency audit"
+pnpm audit --audit-level=high
 
 step "production build"
 pnpm build

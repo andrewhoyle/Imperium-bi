@@ -1,0 +1,390 @@
+name: CI
+
+# Checks every PR into main, and deploys main to Vercel production. Production is built HERE, on the
+# owner's PC when CI_RUNNER names its self-hosted runner (no Actions minutes, no Vercel Build CPU), and
+# uploaded with `vercel deploy --prebuilt`. Vercel's own Git build of main is off (vercel.json
+# git.deploymentEnabled), so this workflow is the only automatic route to production.
+#
+# Needs the repo secrets VERCEL_TOKEN (a dedicated token, imperium-bi-site-ci-deploy), VERCEL_ORG_ID and
+# VERCEL_PROJECT_ID, and the repo variables CI_RUNNER and CI_CACHE_DIR (both optional: without them the
+# jobs run on GitHub's machines with no local cache). Only main triggers it; anything else can be run by
+# hand from the Actions tab.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Nothing here writes to the repository. `actions: read` lets the gate look up earlier runs.
+permissions:
+  contents: read
+  actions: read
+
+# A newer push to a PR cancels its older run. Not on main: there the run is the deploy, and a cancelled
+# run would leave a commit neither deployed nor refused.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # Exact, because the deploy steps hold the production token. Bump it deliberately.
+  VERCEL_CLI_VERSION: "68.1.0"
+
+jobs:
+  # Seconds. On a push to main it asks whether this exact tree already passed the checks (on the PR that
+  # was merged), so main goes straight to the deploy instead of checking the same code twice. Merge and
+  # squash commits get a new SHA but keep the PR head's tree when the PR was up to date with main, so runs
+  # are matched by tree. Anything else, or GitHub not answering, means no: every check runs.
+  gate:
+    name: already passed?
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    # This is a public repo and the runner is the owner's PC: never run a fork's code on it.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    outputs:
+      already_checked: ${{ steps.prior.outputs.already_checked }}
+    steps:
+      - name: Has this tree already passed?
+        id: prior
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          TREE: ${{ github.event.head_commit.tree_id }}
+          IS_MAIN_PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: |
+          ok=false
+          if [ "$IS_MAIN_PUSH" = true ] && [ -n "$TREE" ]; then
+            if ! runs="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=success&per_page=50" \
+              --jq ".workflow_runs[] | select(.id != $RUN_ID and .head_commit.tree_id == \"$TREE\") | .id")"; then
+              echo "::warning::Could not read earlier runs, so every check runs on this commit."
+              runs=""
+            fi
+            for id in $runs; do
+              # The checks job itself must have run and passed in that run (not been skipped).
+              if gh api "repos/$REPO/actions/runs/$id/jobs?filter=latest&per_page=100" \
+                --jq '.jobs[] | select(.name == "typecheck · lint · test · build" and .conclusion == "success") | .name' \
+                | grep -q .; then
+                ok=true; echo "Run $id already passed every check on tree $TREE."; break
+              fi
+            done
+          fi
+          echo "already_checked=$ok" >> "$GITHUB_OUTPUT"
+
+  # Seconds. Fails a PR whose merge could not be deployed, so main is never left with nothing building it.
+  credentials:
+    name: deploy credentials
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    needs: gate
+    timeout-minutes: 5
+    steps:
+      - name: The deploy token can read the Vercel project
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set, so nothing could deploy."; exit 1; fi
+          done
+          # The token goes in a header file, not on curl's command line, which the process list would show.
+          hdr="$RUNNER_TEMP/vercel-auth-header"
+          ( umask 077; printf 'Authorization: Bearer %s\n' "$VERCEL_TOKEN" > "$hdr" )
+          status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 --retry 3 -H "@$hdr" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID" || echo 000)"
+          rm -f "$hdr"
+          if [ "$status" != 200 ]; then echo "::error::Vercel answered $status for the project with VERCEL_TOKEN."; exit 1; fi
+          echo "VERCEL_TOKEN can read the project."
+
+  checks:
+    name: typecheck · lint · test · build
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    needs: gate
+    if: needs.gate.outputs.already_checked != 'true'
+    timeout-minutes: 20
+    env:
+      CACHE: ${{ vars.CI_CACHE_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      # Other projects' runners share this PC, and every pnpm/action-setup run deletes its install
+      # directory, so this project keeps its own. The version comes from package.json's packageManager.
+      - uses: pnpm/action-setup@v4
+        with:
+          dest: ${{ runner.tool_cache }}/imperium-bi-setup-pnpm
+
+      # On the PC the store lives in CI_CACHE_DIR, where it is already on disk: no cache download.
+      - name: Pin the pnpm store
+        if: env.CACHE != ''
+        run: echo "npm_config_store_dir=$CACHE/pnpm-store" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ !vars.CI_RUNNER && 'pnpm' || '' }}
+
+      - run: pnpm install --frozen-lockfile
+
+      # Copies, not links: two runs can build at once. Saved back by rename at the end of the job.
+      - name: Restore the build caches
+        if: env.CACHE != ''
+        run: |
+          mkdir -p "$CACHE"
+          if [ -d "$CACHE/next-cache" ]; then mkdir -p .next && cp -a "$CACHE/next-cache" .next/cache; fi
+          if [ -f "$CACHE/tsc/tsconfig.tsbuildinfo" ]; then cp "$CACHE/tsc/tsconfig.tsbuildinfo" .; fi
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # The rules are not type-aware, so a file's verdict depends only on that file: a content cache is safe.
+      - name: Lint
+        run: |
+          if [ -n "$CACHE" ]; then
+            mkdir -p "$CACHE/eslint"
+            pnpm exec eslint . --cache --cache-strategy content --cache-location "$CACHE/eslint/.eslintcache"
+          else
+            pnpm lint
+          fi
+
+      - name: Unit tests
+        run: pnpm test
+
+      # Advisories come from a live database, so a commit that passed yesterday can fail today.
+      - name: Dependency audit
+        run: pnpm audit --audit-level=high
+
+      # On a push to main the deploy job's production build is the build check, so it isn't built twice.
+      # The type check above already ran: BUILD_SKIPS_TYPES stops next build repeating it.
+      - name: Build
+        if: github.event_name == 'pull_request'
+        env:
+          BUILD_SKIPS_TYPES: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: pnpm build
+
+      - name: Save the build caches
+        if: success() && env.CACHE != ''
+        run: |
+          if [ -d .next/cache ]; then
+            rm -rf "$CACHE/next-cache.new.$GITHUB_RUN_ID"
+            cp -a .next/cache "$CACHE/next-cache.new.$GITHUB_RUN_ID"
+            rm -rf "$CACHE/next-cache.old.$GITHUB_RUN_ID"
+            [ -d "$CACHE/next-cache" ] && mv "$CACHE/next-cache" "$CACHE/next-cache.old.$GITHUB_RUN_ID"
+            mv "$CACHE/next-cache.new.$GITHUB_RUN_ID" "$CACHE/next-cache"
+            rm -rf "$CACHE/next-cache.old.$GITHUB_RUN_ID"
+          fi
+          if [ -f tsconfig.tsbuildinfo ]; then
+            mkdir -p "$CACHE/tsc"
+            cp tsconfig.tsbuildinfo "$CACHE/tsc/tsconfig.tsbuildinfo.$GITHUB_RUN_ID"
+            mv "$CACHE/tsc/tsconfig.tsbuildinfo.$GITHUB_RUN_ID" "$CACHE/tsc/tsconfig.tsbuildinfo"
+          fi
+          touch "$CACHE/eslint" "$CACHE/pnpm-store" 2>/dev/null || true
+
+      # Entries nobody used for a week go; the pnpm store is pruned of packages no lockfile needs, weekly.
+      - name: Tidy the cache
+        if: always() && env.CACHE != ''
+        run: |
+          find "$CACHE" -mindepth 1 -maxdepth 1 -mtime +7 ! -name pnpm-store -exec rm -rf {} +
+          find "$CACHE" -mindepth 1 -maxdepth 1 -name 'next-cache.*' -mmin +120 -exec rm -rf {} +
+          stamp="$CACHE/.store-pruned"
+          if [ -z "$(find "$stamp" -mtime -7 2>/dev/null)" ]; then pnpm store prune && touch "$stamp"; fi
+
+  # The only automatic route to production. Runs after every check has passed for this exact tree, in
+  # this run or on the PR before it reached main. Builds fresh (no cache) from this checkout, uploads the
+  # build without the domain, checks it is READY, gives it the domain, then checks the live site, and
+  # puts the previous build back if that check fails.
+  deploy:
+    name: deploy to production
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    needs: [gate, credentials, checks]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      needs.gate.result == 'success' && needs.credentials.result == 'success' &&
+      (needs.gate.outputs.already_checked == 'true' || needs.checks.result == 'success') }}
+    timeout-minutes: 30
+    environment: production
+    # Two deploys never overlap. Waits, never cancels.
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    # Secrets go to the steps that use them, never the job: the install sees none. The Vercel CLI reads
+    # VERCEL_TOKEN from its environment; it is never an argument, which the process list would show.
+    env:
+      SHA: ${{ github.sha }}
+      PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://imperium-bi.co.uk' }}
+      CACHE: ${{ vars.CI_CACHE_DIR }}
+    steps:
+      - name: Gate on secrets
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set, so nothing can deploy."; exit 1; fi
+          done
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      # Two quick pushes can finish out of order. Never replace a newer commit with this one.
+      - name: Still the head of main
+        id: head
+        env:
+          REPO_URL: https://github.com/${{ github.repository }}
+        run: |
+          HEAD_SHA="$(git ls-remote "$REPO_URL" refs/heads/main | cut -f1)"
+          if [ "$HEAD_SHA" = "$SHA" ]; then echo "current=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::main has moved to $HEAD_SHA; its own run deploys."; echo "current=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: pnpm/action-setup@v4
+        if: steps.head.outputs.current == 'true'
+        with:
+          dest: ${{ runner.tool_cache }}/imperium-bi-setup-pnpm
+
+      # A package store is not a build cache: what ships is still built from this checkout alone.
+      - name: Pin the pnpm and npm stores
+        if: steps.head.outputs.current == 'true' && env.CACHE != ''
+        run: |
+          echo "npm_config_store_dir=$CACHE/pnpm-store" >> "$GITHUB_ENV"
+          echo "npm_config_cache=$CACHE/npm" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        if: steps.head.outputs.current == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ !vars.CI_RUNNER && 'pnpm' || '' }}
+
+      - name: Install dependencies
+        if: steps.head.outputs.current == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the Vercel CLI
+        if: steps.head.outputs.current == 'true'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/vercel-cli" --no-audit --no-fund "vercel@$VERCEL_CLI_VERSION"
+          echo "$RUNNER_TEMP/vercel-cli/node_modules/.bin" >> "$GITHUB_PATH"
+
+      # What Vercel's own build machine would be given: the project settings and Production's build
+      # environment, under .vercel/. Sensitive variables come back empty; the site reads those only at
+      # run time, where the deployment gets them from the project.
+      - name: Fetch production's build settings
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: vercel pull --yes --environment=production
+
+      # Fresh: no .next cache is restored for the production build.
+      - name: Build on this machine
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: vercel build --prod
+
+      - name: Upload without taking traffic
+        id: build
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          URL="$(vercel deploy --prebuilt --prod --skip-domain --yes --meta "githubCommitSha=$SHA")"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "::notice::Candidate $URL"
+
+      # Production's build settings and the built output don't stay on this machine.
+      - name: Remove production's settings from this machine
+        if: always()
+        run: find . -name node_modules -prune -o -type d -name .vercel -prune -exec rm -rf {} +
+
+      - name: Wait for the candidate to be ready
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          CANDIDATE: ${{ steps.build.outputs.url }}
+        run: vercel inspect "$CANDIDATE" --wait --timeout 5m --scope "$VERCEL_ORG_ID"
+
+      # Read before the promote, so a failed check after it can put this build back.
+      - name: What production serves now
+        id: before
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+        run: |
+          PREV="$(vercel inspect "$PRODUCTION_URL" --json --scope "$VERCEL_ORG_ID" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const u=JSON.parse(s).url;if(u)console.log("https://"+u)}catch{}})' || true)"
+          echo "url=$PREV" >> "$GITHUB_OUTPUT"
+          echo "Production serves ${PREV:-a build this step could not read}."
+
+      - name: Give it the domain
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          CANDIDATE: ${{ steps.build.outputs.url }}
+        run: vercel promote "$CANDIDATE" --yes --scope "$VERCEL_ORG_ID"
+
+      # The domain must serve the new build, and the main pages must answer 200.
+      - name: Check production
+        id: smoke
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          CANDIDATE: ${{ steps.build.outputs.url }}
+        run: |
+          served=""
+          for i in $(seq 1 12); do
+            served="$(vercel inspect "$PRODUCTION_URL" --json --scope "$VERCEL_ORG_ID" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const u=JSON.parse(s).url;if(u)console.log("https://"+u)}catch{}})' || true)"
+            [ "$served" = "$CANDIDATE" ] && break
+            sleep 5
+          done
+          if [ "$served" != "$CANDIDATE" ]; then
+            echo "::error::$PRODUCTION_URL serves ${served:-nothing readable}, not $CANDIDATE."; exit 1
+          fi
+          fail=0
+          for path in / /contact /leakage /finance /robots.txt /sitemap.xml; do
+            status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 --retry 3 --retry-delay 5 --retry-all-errors "$PRODUCTION_URL$path" || echo 000)"
+            echo "$path -> $status"
+            [ "$status" = 200 ] || fail=1
+          done
+          [ "$fail" = 0 ] || { echo "::error::A production page did not answer 200."; exit 1; }
+
+      - name: Put the previous build back
+        if: failure() && steps.smoke.outcome == 'failure' && steps.before.outputs.url != ''
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          PREV: ${{ steps.before.outputs.url }}
+        run: |
+          vercel promote "$PREV" --yes --scope "$VERCEL_ORG_ID"
+          echo "::error::The new build failed its check, so production is back on $PREV."
+
+      - name: Deploy summary
+        if: always()
+        env:
+          CANDIDATE: ${{ steps.build.outputs.url }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "## Production deploy"
+            echo "**Status:** $JOB_STATUS"
+            echo "**Deployment:** ${CANDIDATE:-none}"
+            echo "**Commit:** \`$SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
